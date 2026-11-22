@@ -28,6 +28,7 @@ jobs:
           path: |
             android/app/src/main/assets/*.onnx
             android/app/src/main/assets/clip_labels.json
+            export.log
           key: models-v1-${{ hashFiles('tools/export_models.py', 'tools/labels.yaml', 'tools/requirements.txt') }}-${{ github.event.inputs.plate_weights }}
 
       - uses: actions/setup-python@v5
@@ -41,12 +42,14 @@ jobs:
         if: steps.models.outputs.cache-hit != 'true'
         env:
           PLATE_WEIGHTS: ${{ github.event.inputs.plate_weights }}
+        shell: bash
         run: |
+          set -o pipefail
           pip install -r tools/requirements.txt
           if [ -n "$PLATE_WEIGHTS" ]; then
-            python tools/export_models.py --plate-weights "$PLATE_WEIGHTS"
+            python tools/export_models.py --plate-weights "$PLATE_WEIGHTS" 2>&1 | tee export.log
           else
-            python tools/export_models.py
+            python tools/export_models.py 2>&1 | tee export.log
           fi
 
       - name: List models
@@ -58,8 +61,7 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - uses: android-actions/setup-android@v3
-
+      # The Android SDK is preinstalled on GitHub's Ubuntu runners (ANDROID_HOME).
       - uses: gradle/actions/setup-gradle@v4
 
       - name: Unit tests
@@ -69,6 +71,10 @@ jobs:
       - name: Build APK
         working-directory: android
         run: ./gradlew --no-daemon assembleRelease
+
+      - name: Model summary
+        if: always()
+        run: grep -F '[export]' export.log || echo "no export log"
 
       - uses: actions/upload-artifact@v4
         with:
