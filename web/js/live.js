@@ -622,7 +622,7 @@
   /* =================================================================
    * CONTROL PANEL (host only)
    * ================================================================= */
-  const FIELDS = ['shareEvery', 'musicSong', 'supportEvery', 'musicRotate', 'grace', 'music', 'musicVol', 'freeSpace', 'topSpace', 'showGuides', 'game', 'source', 'user', 'relayUrl', 'token', 'eulerKey', 'qTime', 'qCount', 'fuzzy', 'winnersTime', 'autopilot', 'volKeys', 'lang', 'saver', 'simViewers', 'lobbyTime', 'reviveMax', 'reviveMin', 'finalAt', 'voice', 'voiceRate', 'minPlayers', 'gapTime', 'giftHype', 'rulesRead', 'readQ', 'qSet', 'photoMax', 'giftThanks', 'giftDelay', 'giftShow', 'applause', 'topicTime', 'revealTime', 'supportTime'];
+  const FIELDS = ['shareEvery', 'musicSong', 'supportEvery', 'musicRotate', 'grace', 'music', 'musicVol', 'freeSpace', 'topSpace', 'showGuides', 'game', 'source', 'user', 'relayUrl', 'token', 'eulerKey', 'qTime', 'qCount', 'fuzzy', 'winnersTime', 'autopilot', 'volKeys', 'lang', 'saver', 'simViewers', 'lobbyTime', 'reviveMax', 'reviveMin', 'finalAt', 'voice', 'voiceRate', 'minPlayers', 'gapTime', 'giftHype', 'rulesRead', 'readQ', 'qSet', 'tfTheme', 'photoMax', 'giftThanks', 'giftDelay', 'giftShow', 'applause', 'topicTime', 'revealTime', 'supportTime'];
   const isQuiz = () => cfg.game === 'quiz';
   function fillForm() {
     renderCats();

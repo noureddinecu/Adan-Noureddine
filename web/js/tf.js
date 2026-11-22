@@ -537,6 +537,7 @@
     hud.style.setProperty('--free', free + 'vh');
     hud.style.setProperty('--top', top + 'vh');
     hud.classList.toggle('tight', free + top >= 50);
+    hud.classList.toggle('th-neon', (cfg().tfTheme || 'neon') === 'neon');   // look of the game: Cyberpunk Neon / classic
     const g = $('qzGuides'); if (g) g.classList.toggle('on', !!cfg().showGuides);
   }
   function render() {
@@ -721,6 +722,7 @@
       if (v < 3) { c.musicVol = 0.3; c.grace = 10; c.lobbyTime = 120; c.qTime = Math.max(20, num(c.qTime, 20)); }
       if (v < 4) { c.voice = 'off'; c.giftHype = 0; c.gapTime = 7; if (api.save) api.save(); }   // 2.7: no announcer, no support break
       if (v < 5) { if (num(c.freeSpace, 40) >= 38) c.freeSpace = 30; c.tfVer = 5; if (api.save) api.save(); }   // 3.8: a bigger game (TikTok comments: 30%)
+      if (v < 6) { c.tfTheme = 'neon'; c.tfVer = 6; if (api.save) api.save(); }   // 3.14: the Cyberpunk Neon look
     },
     applyLayout, music,
     start() {

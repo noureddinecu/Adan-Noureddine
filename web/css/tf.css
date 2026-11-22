@@ -578,3 +578,77 @@ body.tf-app #control .card, body.tf-app #control .cp-stats { border-radius: 1em;
 body.tf-app #control .cp-chev { flex: none; width: 1.9em; height: 1.9em; border-radius: 50%; display: flex; align-items: center; justify-content: center; padding-bottom: 0.25em;
   font-size: 1.15em; color: #2A0F62; background: linear-gradient(180deg, #FFE27A, #F5A623); box-shadow: 0 0.18em 0 #A8630C, 0 0.3em 0.5em rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.6); }
 body.tf-app #control .cp-group.open .cp-chev { transform: rotate(180deg); padding-bottom: 0; padding-top: 0.25em; box-shadow: 0 -0.18em 0 #A8630C, 0 -0.3em 0.5em rgba(0,0,0,.45), inset 0 -1px 0 rgba(255,255,255,.6); }
+
+/* =====================================================================
+ * 3.14 CYBERPUNK NEON (setting «شكل اللعبة») — night city, wet dark floor, neon outlines that glow
+ * ===================================================================== */
+#quizHud.tf.th-neon { background: radial-gradient(120% 70% at 50% 30%, #1A0B3D 0%, #090418 55%, #04020C 100%); }
+.th-neon .tf-room { background:
+    linear-gradient(180deg, transparent 0 34%, rgba(255, 40, 200, .28) 42%, transparent 52%),
+    radial-gradient(60% 40% at 50% 38%, rgba(0, 240, 255, .18), transparent 70%),
+    linear-gradient(180deg, #07051A 0%, #120A33 40%, #1E0B3E 60%, #07051A 100%) !important;
+  box-shadow: inset 0 0 0 0.12em rgba(0, 240, 255, .55), 0 0 1.4em rgba(0, 240, 255, .35), 0 0 2.6em rgba(255, 40, 200, .25) !important; }
+/* the city skyline with lit windows */
+.th-neon .tf-room::before { content: ''; position: absolute; left: 0; right: 0; top: 8%; height: 32%; pointer-events: none; opacity: .9;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 0.35em, rgba(255, 220, 120, .55) 0.35em 0.5em, transparent 0.5em 0.9em) top / 100% 0.12em,
+    linear-gradient(180deg, transparent 0 18%, #0B0726 18% 100%) 4% 100% / 9% 92% no-repeat,
+    linear-gradient(180deg, transparent 0 40%, #0D082C 40% 100%) 14% 100% / 8% 70% no-repeat,
+    linear-gradient(180deg, transparent 0 8%, #0B0726 8% 100%) 24% 100% / 10% 100% no-repeat,
+    linear-gradient(180deg, transparent 0 30%, #100A33 30% 100%) 36% 100% / 7% 80% no-repeat,
+    linear-gradient(180deg, transparent 0 12%, #0B0726 12% 100%) 47% 100% / 9% 96% no-repeat,
+    linear-gradient(180deg, transparent 0 34%, #0D082C 34% 100%) 58% 100% / 8% 75% no-repeat,
+    linear-gradient(180deg, transparent 0 5%, #0B0726 5% 100%) 69% 100% / 10% 100% no-repeat,
+    linear-gradient(180deg, transparent 0 26%, #100A33 26% 100%) 81% 100% / 8% 82% no-repeat,
+    linear-gradient(180deg, transparent 0 14%, #0B0726 14% 100%) 93% 100% / 9% 94% no-repeat;
+  -webkit-mask: linear-gradient(180deg, #000 70%, transparent); mask: linear-gradient(180deg, #000 70%, transparent); }
+/* scanlines + slow neon flicker */
+.th-neon .tf-room::after { content: ''; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: overlay;
+  background: repeating-linear-gradient(180deg, rgba(255,255,255,.05) 0 1px, transparent 1px 3px); animation: neonFlick 5s steps(1) infinite; }
+@keyframes neonFlick { 0%, 100% { opacity: 1; } 47% { opacity: .7; } 48% { opacity: 1; } 82% { opacity: .85; } 83% { opacity: 1; } }
+.th-neon .tf-light { opacity: .12; filter: hue-rotate(180deg); }
+.th-neon .tf-bokeh { opacity: .8; filter: hue-rotate(160deg) saturate(3); }
+/* floors: dark wet glass with a glowing outline and a grid */
+.th-neon .tf-tile.no { --neo: #FF2D6F; } .th-neon .tf-tile.mid { --neo: #B44CFF; } .th-neon .tf-tile.yes { --neo: #2BFF88; }
+.th-neon .tf-tile::after { border: 0.2em solid var(--neo) !important; box-shadow: 0 0 0.6em var(--neo), 0 0 1.6em var(--neo), inset 0 0 0.9em var(--neo) !important; }
+.th-neon .tf-door .h { background:
+    linear-gradient(color-mix(in srgb, var(--neo) 22%, transparent) 1px, transparent 1px) 0 0 / 1.4em 1.4em,
+    linear-gradient(90deg, color-mix(in srgb, var(--neo) 22%, transparent) 1px, transparent 1px) 0 0 / 1.4em 1.4em,
+    linear-gradient(180deg, color-mix(in srgb, var(--neo) 18%, #0B0620), #08041A 70%) !important; }
+.th-neon .tf-door .h::after { background: linear-gradient(115deg, rgba(255,255,255,.12) 0%, transparent 40%, transparent 70%, rgba(0, 240, 255, .08) 100%) !important; }
+.th-neon .tf-door .lab { outline-color: color-mix(in srgb, var(--neo) 70%, transparent) !important; }
+.th-neon .tf-door span { color: #fff !important; text-shadow: 0 0 0.08em #fff, 0 0 0.25em var(--neo), 0 0 0.6em var(--neo), 0 0 1.2em var(--neo) !important; }
+.th-neon .tf-door .arr { color: var(--neo) !important; text-shadow: 0 0 0.4em var(--neo); }
+.th-neon .tf-pit .bot { background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--neo) 40%, #05020F), #020108 75%) !important; }
+.th-neon .tf-pit .w { background: linear-gradient(180deg, #07041A, color-mix(in srgb, var(--neo) 55%, #07041A)) !important; }
+.th-neon .tf-floor::before { content: ''; position: absolute; inset: -0.15em; border-radius: 0.7em; pointer-events: none;
+  box-shadow: 0 0 0 0.45em #0A0620, 0 0 0 0.55em rgba(0, 240, 255, .8), 0 0 1.4em 0.55em rgba(0, 240, 255, .35); }
+/* players: neon rim, dark name tags */
+.th-neon .tp-head { box-shadow: 0 0 0 0.09em #fff, 0 0 0.45em #00F0FF, 0 0.12em 0.3em rgba(0,0,0,.5) !important; }
+.th-neon .tp-body { filter: drop-shadow(0 0 0.12em rgba(0, 240, 255, .8)) drop-shadow(0 0.1em 0.1em rgba(0,0,0,.5)); }
+.th-neon .tp-tag { background: rgba(8, 4, 26, .9) !important; color: #E9FDFF !important; box-shadow: 0 0 0 0.07em #00F0FF, 0 0 0.4em rgba(0, 240, 255, .6) !important; }
+.th-neon .tp::after { background: radial-gradient(closest-side, rgba(0, 240, 255, .45), transparent) !important; filter: blur(2px); }
+/* cards, counters, ticker, list */
+.th-neon .tf-q, .th-neon .tf-lobby { background: linear-gradient(180deg, rgba(14, 8, 40, .94), rgba(8, 4, 26, .94)) padding-box, linear-gradient(120deg, #00F0FF, #B44CFF, #FF2D6F) border-box !important;
+  border: 0.15em solid transparent !important; color: #fff !important; box-shadow: 0 0 1em rgba(0, 240, 255, .45), 0 0 2em rgba(255, 45, 111, .25) !important; }
+.th-neon .tf-lobby b, .th-neon .tf-qt b { color: #fff !important; text-shadow: 0 0 0.3em rgba(0, 240, 255, .7); }
+.th-neon .tf-lobby small { color: #9EEFFF !important; }
+.th-neon .tf-cnt { color: #FF4FD8 !important; text-shadow: 0 0 0.4em #FF4FD8; }
+.th-neon .tf-timer { background: conic-gradient(#00F0FF calc(var(--p) * 360deg), rgba(0, 240, 255, .15) 0) !important; box-shadow: 0 0 0.6em rgba(0, 240, 255, .6); }
+.th-neon .tf-timer::before { background: #0A0620 !important; } .th-neon .tf-timer em { color: #fff !important; }
+.th-neon .tf-timer.low { background: conic-gradient(#FF2D6F calc(var(--p) * 360deg), rgba(255, 45, 111, .15) 0) !important; }
+.th-neon .tf-no { background: linear-gradient(135deg, #00F0FF, #B44CFF) !important; color: #04020C !important; }
+.th-neon .tf-lobby.final { background: linear-gradient(180deg, #2A0B4A, #12061F) padding-box, linear-gradient(120deg, #FFE27A, #FF4FD8) border-box !important; }
+.th-neon .tf-lobby.final b { color: #FFE27A !important; text-shadow: 0 0 0.4em #FF4FD8; }
+.th-neon .tb { background: rgba(8, 4, 26, .9) !important; color: #fff !important; border: 0.09em solid currentColor; }
+.th-neon .tb.no { color: #FF6B9A !important; box-shadow: 0 0 0.6em rgba(255, 45, 111, .7) !important; }
+.th-neon .tb.mid { color: #D9A6FF !important; box-shadow: 0 0 0.6em rgba(180, 76, 255, .7) !important; }
+.th-neon .tb.yes { color: #6BFFB0 !important; box-shadow: 0 0 0.6em rgba(43, 255, 136, .7) !important; }
+.th-neon .tb.left { color: #9EEFFF !important; box-shadow: 0 0 0.6em rgba(0, 240, 255, .7) !important; }
+.th-neon .tf-tick { background: rgba(8, 4, 26, .92) !important; box-shadow: 0 0 0 0.1em #00F0FF, 0 0 0.7em rgba(0, 240, 255, .5) !important; }
+.th-neon .tk-lab { background: linear-gradient(180deg, #FF4FD8, #B44CFF) !important; color: #fff !important; }
+.th-neon .tk-in span { color: #E9FDFF; text-shadow: 0 0 0.3em rgba(0, 240, 255, .6); }
+.th-neon .tf-joins { background: linear-gradient(180deg, rgba(8, 4, 26, .8), rgba(8, 4, 26, .45)) !important; box-shadow: inset 0 0 0 0.08em #FF2D6F, 0 0 0.6em rgba(255, 45, 111, .5) !important; }
+.th-neon .tf-joins li { background: rgba(14, 8, 40, .95) !important; color: #E9FDFF !important; box-shadow: 0 0 0 0.06em rgba(0, 240, 255, .6) !important; }
+.th-neon .tf-joins li:first-child { box-shadow: 0 0 0 0.1em #FF4FD8, 0 0 0.5em rgba(255, 79, 216, .7) !important; }
+.th-neon .tf-joins b { color: #FF9AD5; text-shadow: 0 0 0.4em #FF2D6F; }
