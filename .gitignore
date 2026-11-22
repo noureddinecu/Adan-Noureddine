@@ -1,0 +1,4 @@
+__pycache__/
+*.pyc
+android/app/src/main/assets/*.onnx
+android/app/src/main/assets/clip_labels.json

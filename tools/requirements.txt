@@ -1,0 +1,13 @@
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch
+torchvision
+ultralytics
+onnx
+onnxslim
+onnxruntime
+open_clip_torch
+timm
+huggingface_hub
+pyyaml
+pillow
+numpy

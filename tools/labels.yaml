@@ -1,0 +1,88 @@
+# Labels CLIP chooses from (make / model, body type, colour).
+# Add or remove models freely, then rebuild: no training is needed.
+min_confidence: 0.20
+
+makes_models:
+  - Dacia Logan
+  - Dacia Sandero
+  - Dacia Duster
+  - Dacia Lodgy
+  - Dacia Dokker
+  - Dacia Spring
+  - Dacia Jogger
+  - Renault Clio
+  - Renault Megane
+  - Renault Kangoo
+  - Renault Express
+  - Renault Captur
+  - Renault Symbol
+  - Peugeot 208
+  - Peugeot 2008
+  - Peugeot 301
+  - Peugeot 308
+  - Peugeot 3008
+  - Peugeot 5008
+  - Peugeot Partner
+  - Peugeot Boxer
+  - Citroen C3
+  - Citroen C4
+  - Citroen C-Elysee
+  - Citroen Berlingo
+  - Hyundai Accent
+  - Hyundai i10
+  - Hyundai i20
+  - Hyundai Tucson
+  - Hyundai Santa Fe
+  - Kia Picanto
+  - Kia Rio
+  - Kia Sportage
+  - Toyota Yaris
+  - Toyota Corolla
+  - Toyota RAV4
+  - Toyota Hilux
+  - Toyota Land Cruiser
+  - Toyota Land Cruiser Prado
+  - Volkswagen Polo
+  - Volkswagen Golf
+  - Volkswagen Tiguan
+  - Volkswagen Touareg
+  - Volkswagen Caddy
+  - Mercedes-Benz A-Class
+  - Mercedes-Benz C-Class
+  - Mercedes-Benz E-Class
+  - Mercedes-Benz G-Class
+  - Mercedes-Benz Vito
+  - Mercedes-Benz Sprinter
+  - BMW 3 Series
+  - BMW 5 Series
+  - BMW X5
+  - Audi A3
+  - Audi A4
+  - Audi A6
+  - Audi Q5
+  - Fiat Uno
+  - Fiat Tipo
+  - Fiat Doblo
+  - Fiat Ducato
+  - Ford Fiesta
+  - Ford Focus
+  - Ford Ranger
+  - Ford Transit
+  - Nissan Micra
+  - Nissan Qashqai
+  - Nissan Navara
+  - Mitsubishi L200
+  - Isuzu D-Max
+  - Skoda Octavia
+  - Seat Ibiza
+  - Seat Leon
+  - Opel Corsa
+  - Opel Astra
+  - Suzuki Swift
+  - Land Rover Range Rover
+  - Chery Tiggo
+  - MG ZS
+  - Tesla Model 3
+
+body_types: [sedan, hatchback, SUV, pickup truck, van, minivan, station wagon, coupe]
+colors: [white, black, silver, grey, red, blue, green, yellow, orange, brown, beige]
