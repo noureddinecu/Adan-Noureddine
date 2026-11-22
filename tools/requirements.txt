@@ -4,6 +4,7 @@ torchvision
 ultralytics
 onnx
 onnxslim
+onnxscript
 onnxruntime
 open_clip_torch
 timm

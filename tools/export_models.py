@@ -117,30 +117,20 @@ def find_plate_weights(arg: str | None) -> str | None:
 
 # --------------------------------------------------------------------------- CLIP
 
-def export_clip(out: Path, labels_file: Path, only: str | None) -> None:
+def _export_clip_image(name: str, tag: str, onnx_path: Path):
+    """Exports the image encoder and checks ONNX Runtime gives the same embeddings."""
+    import onnxruntime as ort
     import open_clip
     import torch
-    import yaml
 
-    labels = yaml.safe_load(labels_file.read_text(encoding="utf-8"))
-    candidates = [c for c in CLIP_CANDIDATES if only is None or c[0] == only]
-    last_error = None
-    for name, tag in candidates:
-        try:
-            log(f"CLIP: loading {name} ({tag})")
-            model, _, _ = open_clip.create_model_and_transforms(name, pretrained=tag)
-            break
-        except Exception as e:  # noqa: BLE001
-            last_error = e
-            log(f"CLIP {name} unavailable: {e.__class__.__name__}: {e}")
-    else:
-        raise RuntimeError(f"no CLIP model could be loaded: {last_error}")
-
+    log(f"CLIP: loading {name} ({tag})")
+    model, _, _ = open_clip.create_model_and_transforms(name, pretrained=tag)
     model.eval()
     try:  # MobileCLIP: fuse train-time branches for faster inference
         from timm.utils import reparameterize_model
 
         model = reparameterize_model(model)
+        model.eval()
     except Exception as e:  # noqa: BLE001
         log(f"reparameterize skipped: {e}")
 
@@ -160,23 +150,58 @@ def export_clip(out: Path, labels_file: Path, only: str | None) -> None:
         def forward(self, x):
             return self.m.encode_image(x)
 
-    dummy = torch.randn(1, 3, size, size)
-    onnx_path = out / "clip_image.onnx"
-    kwargs = dict(input_names=["image"], output_names=["embedding"], opset_version=17)
+    # Realistic input: pixels in 0..1, normalised like the app does.
+    torch.manual_seed(0)
+    pixels = torch.rand(2, 3, size, size)
+    m_ = torch.tensor(mean).view(1, 3, 1, 1)
+    s_ = torch.tensor(std).view(1, 3, 1, 1)
+    test = (pixels - m_) / s_
     with torch.no_grad():
+        ref = model.encode_image(test).numpy()
+
+    kwargs = dict(input_names=["image"], output_names=["embedding"], opset_version=17)
+    for exporter in ("legacy", "dynamo"):
         try:
-            torch.onnx.export(ImageEncoder(model), dummy, str(onnx_path), dynamo=False, **kwargs)
-        except TypeError:  # older torch without the dynamo argument
-            torch.onnx.export(ImageEncoder(model), dummy, str(onnx_path), **kwargs)
-        ref = model.encode_image(dummy).numpy()
+            with torch.no_grad():
+                torch.onnx.export(ImageEncoder(model).eval(), test[:1], str(onnx_path),
+                                  dynamo=(exporter == "dynamo"), **kwargs)
+            sess = ort.InferenceSession(str(onnx_path), providers=["CPUExecutionProvider"])
+            got = np.concatenate([sess.run(None, {sess.get_inputs()[0].name: test[i:i + 1].numpy()})[0]
+                                  for i in range(len(test))])
+            cos = min(float((r * g).sum() / (np.linalg.norm(r) * np.linalg.norm(g))) for r, g in zip(ref, got))
+            log(f"clip_image.onnx ({name}, {exporter} exporter): {onnx_path.stat().st_size / 1e6:.1f} MB, cos={cos:.5f}")
+            if cos >= 0.99:
+                # the dynamo exporter may save weights next to the model: fold them in
+                data = onnx_path.with_name(onnx_path.name + ".data")
+                if data.exists():
+                    import onnx
 
-    import onnxruntime as ort
+                    onnx.save(onnx.load(str(onnx_path)), str(onnx_path), save_as_external_data=False)
+                    data.unlink()
+                return model, size, mean, std, resize_mode
+        except Exception as e:  # noqa: BLE001
+            log(f"{exporter} exporter failed: {e.__class__.__name__}: {e}")
+    raise RuntimeError("ONNX output differs from PyTorch")
 
-    got = ort.InferenceSession(str(onnx_path), providers=["CPUExecutionProvider"]).run(None, {"image": dummy.numpy()})[0]
-    cos = float((ref * got).sum() / (np.linalg.norm(ref) * np.linalg.norm(got)))
-    log(f"clip_image.onnx: {onnx_path.stat().st_size / 1e6:.1f} MB, matches PyTorch (cos={cos:.5f})")
-    if cos < 0.99:
-        raise RuntimeError("ONNX CLIP output differs from PyTorch")
+
+def export_clip(out: Path, labels_file: Path, only: str | None) -> None:
+    import open_clip
+    import torch
+    import yaml
+
+    labels = yaml.safe_load(labels_file.read_text(encoding="utf-8"))
+    name = None
+    candidates = [c for c in CLIP_CANDIDATES if only is None or c[0] == only]
+    exported = None
+    for name, tag in candidates:
+        try:
+            exported = _export_clip_image(name, tag, out / "clip_image.onnx")
+            break
+        except Exception as e:  # noqa: BLE001 - try the next (larger) model
+            log(f"CLIP {name}: {e.__class__.__name__}: {e}")
+    if exported is None:
+        raise RuntimeError("no CLIP model could be exported correctly")
+    model, size, mean, std, resize_mode = exported
 
     tokenizer = open_clip.get_tokenizer(name)
     groups = {
