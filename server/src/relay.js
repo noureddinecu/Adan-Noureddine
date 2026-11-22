@@ -118,6 +118,7 @@ export function viewersOf(d) {
 export function createRelay(opts) {
   const log = opts.log || (() => {});
   const retryMs = opts.retryMs || 20000;
+  const normalise = opts.normalise || normaliseUniqueId;   // TikTok username by default (YouTube passes its own)
   const rooms = new Map(); // uniqueId -> room
 
   function broadcast(room, msg) {
@@ -177,7 +178,7 @@ export function createRelay(opts) {
     rooms,
     /** Attach an app client. `client` must have send(string). Returns a detach function. */
     join(uniqueIdRaw, client) {
-      const id = normaliseUniqueId(uniqueIdRaw);
+      const id = normalise(uniqueIdRaw);
       if (!id) throw new Error('invalid username');
       let room = rooms.get(id);
       if (!room) {

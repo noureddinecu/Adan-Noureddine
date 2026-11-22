@@ -118,13 +118,15 @@
         <label>مصدر التعليقات
           <select id="cp_source">
             <option value="relay">TikTok عبر خادمي (مستحسن)</option>
+            <option value="youtube">▶️ YouTube LIVE عبر خادمي</option>
             <option value="euler">TikTok مباشرة عبر Euler Stream (تجريبي)</option>
             <option value="sim">وضع التجربة (مشاهدون وهميون)</option>
             <option value="manual">يدوي (أُدخل الإجابات بنفسي)</option>
           </select></label>
         <label data-src="relay euler">حسابك على TikTok<input id="cp_user" placeholder="@username" autocapitalize="off" autocomplete="off"></label>
-        <label data-src="relay">رابط الخادم<input id="cp_relayUrl" placeholder="goldrail-live-relay.onrender.com" autocapitalize="off" inputmode="url"></label>
-        <label data-src="relay">الرمز السري (ACCESS_TOKEN)<input id="cp_token" type="password" autocomplete="off"></label>
+        <label data-src="youtube">رابط اللايف ديال YouTube (ولا @القناة)<input id="cp_ytLink" placeholder="https://youtube.com/live/… ولا @channel" autocapitalize="off" autocomplete="off" inputmode="url"></label>
+        <label data-src="relay youtube">رابط الخادم<input id="cp_relayUrl" placeholder="goldrail-live-relay.onrender.com" autocapitalize="off" inputmode="url"></label>
+        <label data-src="relay youtube">الرمز السري (ACCESS_TOKEN)<input id="cp_token" type="password" autocomplete="off"></label>
         <label data-src="euler">Euler Stream API key<input id="cp_eulerKey" type="password" autocomplete="off"></label>
         <label data-src="sim">عدد المشاهدين الوهميين<input id="cp_simViewers" type="number" min="3" max="300"></label>
       </div>

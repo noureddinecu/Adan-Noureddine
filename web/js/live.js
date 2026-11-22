@@ -70,7 +70,7 @@
 
   /* ---------------- config / persistence ---------------- */
   const DEFAULT_CFG = {
-    source: 'sim', user: '', relayUrl: '', token: '', eulerKey: '',
+    source: 'sim', user: '', relayUrl: '', token: '', eulerKey: '', ytLink: '',
     qTime: 35, winnersTime: 12, autopilot: true, volKeys: true, lang: 'ar', saver: true,
     simViewers: 40, startLevel: 1, photoMax: 10, giftThanks: true, giftDelay: 7, giftShow: 4, applause: true, topicTime: 6, revealTime: 7, supportTime: 13,
     game: 'quiz', qCount: 30, fuzzy: true, quizOff: '', freeSpace: 40, topSpace: 13, showGuides: false, music: true, musicVol: 0.5, musicSong: 'arena', cfgVer: 3, musicRotate: 15, grace: 8, supportEvery: 7, shareEvery: 2
@@ -182,12 +182,13 @@
     if (session) session.peakViewers = Math.max(session.peakViewers || 0, viewers);
   }
 
+  const PLAT = () => cfg.source === 'youtube' ? 'YouTube' : 'TikTok';
   function relayUrls() {
     let b = (cfg.relayUrl || '').trim().replace(/\/+$/, '').replace(/\/ws$/, '');
     if (/^https?:\/\//i.test(b)) b = b.replace(/^http/i, 'ws');
     if (!/^wss?:\/\//i.test(b)) b = 'wss://' + b;
     return {
-      ws: b + '/ws?user=' + encodeURIComponent(cfg.user) + '&token=' + encodeURIComponent(cfg.token || ''),
+      ws: b + '/ws?user=' + encodeURIComponent(cfg.source === 'youtube' ? (cfg.ytLink || '') : cfg.user) + '&token=' + encodeURIComponent(cfg.token || '') + (cfg.source === 'youtube' ? '&platform=youtube' : ''),
       health: b.replace(/^ws/i, 'http') + '/health'
     };
   }
@@ -211,7 +212,7 @@
       try { ws = new WebSocket(url()); } catch (e) { setConn('error', 'رابط غير صحيح'); return later(); }
       ws.onopen = () => {
         retry = 0;
-        setConn(kind === 'relay' ? 'server' : 'connected', kind === 'relay' ? 'متصل بالخادم، في انتظار TikTok…' : 'متصل');
+        setConn(kind === 'relay' ? 'server' : 'connected', kind === 'relay' ? 'متصل بالخادم، في انتظار ' + PLAT() + '…' : 'متصل');
       };
       ws.onmessage = ev => {
         let d; try { d = JSON.parse(ev.data); } catch (e) { return; }
@@ -237,7 +238,8 @@
       else if (d.t === 'gift') onGiftMsg(d);
       else if (d.t === 'viewers') onViewers(d.n);
       else if (d.t === 'status') {
-        const map = { connecting: 'جارٍ الاتصال بـ TikTok…', reconnecting: 'جارٍ إعادة الاتصال بـ TikTok…', connected: 'متصل بـ TikTok LIVE ✓', offline: 'الحساب ليس في بث مباشر الآن — كنتسناو', error: 'مشكل: ' + (d.msg || '') };
+        const P = PLAT();
+        const map = { connecting: 'جارٍ الاتصال بـ ' + P + '…', reconnecting: 'جارٍ إعادة الاتصال بـ ' + P + '…', connected: 'متصل بـ ' + P + ' LIVE ✓', offline: P === 'YouTube' ? 'البث ديال YouTube ما بداش ولا الشات مسدود — كنتسناو' : 'الحساب ليس في بث مباشر الآن — كنتسناو', error: 'مشكل: ' + (d.msg || '') };
         setConn(d.state === 'connected' ? 'connected' : d.state, map[d.state] || d.msg);
       }
     }
@@ -352,7 +354,7 @@
   }
 
   function makeConnector() {
-    if (cfg.source === 'relay') return socketConnector('relay');
+    if (cfg.source === 'relay' || cfg.source === 'youtube') return socketConnector('relay');   // YouTube goes through the same server
     if (cfg.source === 'euler') return socketConnector('euler');
     if (cfg.source === 'sim') return simConnector();
     return { start() { setConn('manual', 'الوضع اليدوي: أضف الإجابات من اللوحة'); }, stop() { setConn('off'); } };
@@ -579,7 +581,8 @@
    * ================================================================= */
   function validate() {
     if ((cfg.source === 'relay' || cfg.source === 'euler') && !cfg.user.replace(/^@/, '').trim()) return 'اكتب اسم حسابك على TikTok (@username)';
-    if (cfg.source === 'relay' && !cfg.relayUrl.trim()) return 'أدخل رابط خادمك (مثلاً adan-noureddine.onrender.com)';
+    if ((cfg.source === 'relay' || cfg.source === 'youtube') && !cfg.relayUrl.trim()) return 'أدخل رابط خادمك (مثلاً adan-noureddine.onrender.com)';
+    if (cfg.source === 'youtube' && !String(cfg.ytLink || '').trim()) return 'حط رابط اللايف ديال YouTube (ولا @القناة ديالك)';
     return '';
   }
 
@@ -622,7 +625,7 @@
   /* =================================================================
    * CONTROL PANEL (host only)
    * ================================================================= */
-  const FIELDS = ['shareEvery', 'musicSong', 'supportEvery', 'musicRotate', 'grace', 'music', 'musicVol', 'freeSpace', 'topSpace', 'showGuides', 'game', 'source', 'user', 'relayUrl', 'token', 'eulerKey', 'qTime', 'qCount', 'fuzzy', 'winnersTime', 'autopilot', 'volKeys', 'lang', 'saver', 'simViewers', 'lobbyTime', 'reviveMax', 'reviveMin', 'finalAt', 'voice', 'voiceRate', 'minPlayers', 'gapTime', 'giftHype', 'rulesRead', 'readQ', 'qSet', 'tfTheme', 'photoMax', 'giftThanks', 'giftDelay', 'giftShow', 'applause', 'topicTime', 'revealTime', 'supportTime'];
+  const FIELDS = ['shareEvery', 'musicSong', 'supportEvery', 'musicRotate', 'grace', 'music', 'musicVol', 'freeSpace', 'topSpace', 'showGuides', 'game', 'source', 'user', 'relayUrl', 'token', 'eulerKey', 'qTime', 'qCount', 'fuzzy', 'winnersTime', 'autopilot', 'volKeys', 'lang', 'saver', 'simViewers', 'lobbyTime', 'reviveMax', 'reviveMin', 'finalAt', 'voice', 'voiceRate', 'minPlayers', 'gapTime', 'giftHype', 'rulesRead', 'readQ', 'qSet', 'tfTheme', 'ytLink', 'photoMax', 'giftThanks', 'giftDelay', 'giftShow', 'applause', 'topicTime', 'revealTime', 'supportTime'];
   const isQuiz = () => cfg.game === 'quiz';
   function fillForm() {
     renderCats();
