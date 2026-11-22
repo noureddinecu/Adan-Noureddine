@@ -13,6 +13,9 @@ on:
         required: false
         default: ""
 
+permissions:
+  contents: write   # to publish the APK as a release
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -81,3 +84,15 @@ jobs:
           name: PlateScanner-apk
           path: android/app/build/outputs/apk/release/*.apk
           if-no-files-found: error
+
+      # Direct download link (no GitHub login needed):
+      # https://github.com/<owner>/<repo>/releases/download/latest-apk/app-arm64-v8a-release.apk
+      - name: Publish APK to the "latest-apk" release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd android/app/build/outputs/apk/release
+          gh release delete latest-apk --cleanup-tag --yes --repo "$GITHUB_REPOSITORY" || true
+          gh release create latest-apk *.apk --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --prerelease --title "Plate Scanner (latest build)" \
+            --notes "Built from ${GITHUB_SHA::7}. Install app-arm64-v8a-release.apk on most phones."
