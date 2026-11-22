@@ -50,12 +50,12 @@ fun CameraView(
     fastShutter: Boolean,
     onFastShutterSupported: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
+    fill: Boolean = false,
 ) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val previewView = remember {
         PreviewView(context).apply {
-            scaleType = PreviewView.ScaleType.FIT_CENTER
             implementationMode = PreviewView.ImplementationMode.COMPATIBLE
         }
     }
@@ -106,7 +106,9 @@ fun CameraView(
         camera?.let { applyShutter(it, fastShutter) }
     }
 
-    AndroidView(factory = { previewView }, modifier = modifier)
+    AndroidView(factory = { previewView }, modifier = modifier, update = {
+        it.scaleType = if (fill) PreviewView.ScaleType.FILL_CENTER else PreviewView.ScaleType.FIT_CENTER
+    })
 }
 
 @OptIn(ExperimentalCamera2Interop::class)

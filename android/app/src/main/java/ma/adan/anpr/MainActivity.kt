@@ -4,7 +4,6 @@ import android.Manifest
 import android.app.Application
 import android.content.pm.PackageManager
 import android.os.Bundle
-import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
@@ -44,6 +43,7 @@ import kotlinx.coroutines.launch
 import ma.adan.anpr.data.HistoryStore
 import ma.adan.anpr.data.SavedVehicle
 import ma.adan.anpr.scan.ScannerEngine
+import ma.adan.anpr.scan.VehicleResult
 import ma.adan.anpr.ui.HistoryScreen
 import ma.adan.anpr.ui.ScannerScreen
 
@@ -52,16 +52,26 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private val store = HistoryStore(app)
     val saved = MutableStateFlow<List<SavedVehicle>>(emptyList())
 
-    init { refresh() }
+    /** track id -> id of its saved record, so a vehicle is saved once (and updated when edited). */
+    private val savedTracks = HashMap<Int, Long>()
 
-    private fun refresh() = viewModelScope.launch(Dispatchers.IO) { saved.value = store.list() }
+    init {
+        viewModelScope.launch(Dispatchers.IO) { saved.value = store.list() }
+        // Every finished reading goes to the history automatically.
+        viewModelScope.launch {
+            engine.state.collect { st ->
+                val r = st.result ?: return@collect
+                if (r.status != VehicleResult.Status.READING && r.trackId !in savedTracks) save(r)
+            }
+        }
+    }
 
-    fun saveCurrent(onDone: () -> Unit) {
-        val r = engine.state.value.result ?: return
+    private fun save(r: VehicleResult) {
+        val id = savedTracks.getOrPut(r.trackId) { System.currentTimeMillis() }
         viewModelScope.launch(Dispatchers.IO) {
             store.save(
                 SavedVehicle(
-                    id = System.currentTimeMillis(), timeMs = r.timeMs,
+                    id = id, timeMs = r.timeMs,
                     plate = r.plate?.text, plateFormat = r.plate?.format?.name, plateConfidence = r.plateConfidence,
                     vehicleClass = r.vehicleClass, bodyType = r.bodyType?.label,
                     makeModel = r.makeModel?.label, makeConfidence = r.makeModel?.conf ?: 0f,
@@ -70,7 +80,21 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 r.vehicleImage, r.plateImage,
             )
             saved.value = store.list()
-            launch(Dispatchers.Main) { onDone() }
+        }
+    }
+
+    /** Manual correction: of the live result, or of the saved detection shown ([savedId]). */
+    fun editPlate(savedId: Long?, text: String) {
+        val live = engine.state.value.result
+        if (live != null) {
+            engine.updatePlate(text)
+            engine.state.value.result?.let(::save)
+            return
+        }
+        val last = saved.value.firstOrNull { it.id == savedId } ?: saved.value.firstOrNull() ?: return
+        viewModelScope.launch(Dispatchers.IO) {
+            store.update(last.copy(plate = text.trim().ifEmpty { null }, plateConfidence = 1f))
+            saved.value = store.list()
         }
     }
 
@@ -124,8 +148,8 @@ private fun App(vm: MainViewModel = viewModel()) {
         HistoryScreen(saved, onDelete = { vm.delete(it) }, onBack = { showHistory = false })
     } else {
         ScannerScreen(
-            vm.engine, state,
-            onSave = { vm.saveCurrent { Toast.makeText(context, "تحفظات", Toast.LENGTH_SHORT).show() } },
+            vm.engine, state, saved,
+            onEditPlate = vm::editPlate,
             onOpenHistory = { showHistory = true },
         )
     }

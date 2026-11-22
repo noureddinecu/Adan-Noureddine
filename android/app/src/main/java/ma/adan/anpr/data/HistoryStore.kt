@@ -44,6 +44,13 @@ class HistoryStore(context: Context) {
         return saved
     }
 
+    /** Changes the text fields of a saved vehicle, keeping its pictures. */
+    @Synchronized
+    fun update(v: SavedVehicle) {
+        val all = list().map { if (it.id == v.id) v else it }
+        index.writeText(JSONArray(all.map(::toJson)).toString())
+    }
+
     @Synchronized
     fun delete(id: Long) {
         val all = list()

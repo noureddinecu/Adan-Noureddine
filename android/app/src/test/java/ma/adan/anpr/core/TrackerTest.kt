@@ -75,6 +75,11 @@ class TrackerTest {
         assertEquals(0f, v.x0, 0.01f)
         assertEquals(1080f, v.x1, 0.01f)
         assertEquals(640f, f.toImageX(540f), 0.01f)
+
+        // portrait frame shown cropped in a wide box: the middle band is visible
+        val c = FitTransform.of(1080, 1920, 1000f, 600f, fill = true)
+        assertEquals(1000f / 1080f, c.scale, 0.0001f)
+        assertEquals(960f, c.toImageY(300f), 0.5f)
     }
 }
 

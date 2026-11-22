@@ -41,16 +41,16 @@ data class Box(val x0: Float, val y0: Float, val x1: Float, val y1: Float) {
     fun scale(s: Float) = Box(x0 * s, y0 * s, x1 * s, y1 * s)
 }
 
-/** Maps image coordinates to a view that shows the image "fit center". */
+/** Maps image coordinates to a view showing the image "fit center" (or "fill center", cropped). */
 data class FitTransform(val scale: Float, val dx: Float, val dy: Float) {
     fun toView(b: Box) = Box(b.x0 * scale + dx, b.y0 * scale + dy, b.x1 * scale + dx, b.y1 * scale + dy)
     fun toImageX(x: Float) = (x - dx) / scale
     fun toImageY(y: Float) = (y - dy) / scale
 
     companion object {
-        fun of(imageW: Int, imageH: Int, viewW: Float, viewH: Float): FitTransform {
+        fun of(imageW: Int, imageH: Int, viewW: Float, viewH: Float, fill: Boolean = false): FitTransform {
             if (imageW <= 0 || imageH <= 0) return FitTransform(1f, 0f, 0f)
-            val s = min(viewW / imageW, viewH / imageH)
+            val s = if (fill) max(viewW / imageW, viewH / imageH) else min(viewW / imageW, viewH / imageH)
             return FitTransform(s, (viewW - imageW * s) / 2f, (viewH - imageH * s) / 2f)
         }
     }
