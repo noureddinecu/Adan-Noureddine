@@ -58,7 +58,7 @@ public class MainActivity extends Activity {
             "com.google.android.katniss", "com.google.android.backdrop", "com.mitv.dream",
             "com.netflix.ninja", "com.amazon.amazonvideo.livingroom", "com.google.android.youtube.tvmusic",
             "com.google.android.leanbacklauncher", "com.google.android.leanbacklauncher.recommendations",
-            "com.google.android.tvlauncher"};
+            "com.google.android.tvlauncher", "com.google.android.tungsten.setupwraith"};
     /** Apps this setup installs (never a system app). The Kahf app last: it serves the TV's page. */
     static final String[] OURS = {Tv.HOME, "com.majnioui.tv.prayer", "app.noortv.baqara",
             "app.noortv.sabah", "app.noortv.masa", "app.noortv.ruqya", "app.noortv.kahf"};
@@ -213,7 +213,7 @@ public class MainActivity extends Activity {
     // ---------- the TV's own backup, for restore ----------
 
     /** Stock home screens, in the order restore tries them after the one the backup recorded. */
-    static final String[] STOCK_HOMES = {"com.google.android.tvlauncher", "com.google.android.apps.tv.launcherx",
+    static final String[] STOCK_HOMES = {"com.google.android.apps.tv.launcherx", "com.google.android.tvlauncher",
             "com.mitv.tvhome.atv", "com.mitv.tvhome", "com.google.android.leanbacklauncher"};
 
     /**
@@ -246,7 +246,8 @@ public class MainActivity extends Activity {
         // The stock home: the first of these that is installed, enabled and has a Home screen; else any other.
         sh.append("S=; for p in");
         for (String p : homes) if (p.matches("[A-Za-z][\\w.]+")) sh.append(' ').append(p);
-        sh.append("; do pm list packages -e $p | grep -qx \"package:$p\" || continue; a=$(").append(hq)
+        // The first stock home that is installed is turned back on if it was off, so the TV always has one to go to.
+        sh.append("; do pm list packages $p | grep -qx \"package:$p\" || continue; pm enable --user 0 $p >/dev/null 2>&1; a=$(").append(hq)
                 .append(" $p | tail -n 1); case \"$a\" in */*) S=$a; break;; esac; done; ")
                 .append("[ -n \"$S\" ] || for a in $(cmd package query-activities --brief -a android.intent.action.MAIN ")
                 .append("-c android.intent.category.HOME | grep -oE '[A-Za-z0-9_.]+/[A-Za-z0-9_.$]+'); do case \"$a\" in ")
