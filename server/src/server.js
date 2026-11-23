@@ -24,7 +24,7 @@ const EULER = process.env.EULER_API_KEY || '';
 const YT_KEY = process.env.YT_API_KEY || '';
 const log = (...a) => console.log(new Date().toISOString(), ...a);
 // bump on every server change → visible at /health so the host can check what Render runs
-export const RELAY_VERSION = '3.1.0';   // 3.1: YouTube LIVE chat
+export const RELAY_VERSION = '3.2.0';   // 3.1: YouTube LIVE chat
 
 export function startServer({ port = PORT, token = TOKEN, createConnection, events, createYouTube } = {}) {
   const relay = createRelay({
