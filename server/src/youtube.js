@@ -3,7 +3,7 @@
  *
  * Uses the OFFICIAL YouTube Data API v3 with the host's own free API key (env YT_API_KEY):
  *   1. the live video: from the link the host types (videos.list, 1 unit) — or from a @handle
- *      (channels.list 1 unit + search.list eventType=live, 100 units, once per live)
+ *      (channels.list once, then playlistItems + videos.list = 2 units; search.list 100 units only as a rare fallback)
  *   2. its activeLiveChatId (videos.list liveStreamingDetails)
  *   3. liveChat/messages polled with the interval YouTube asks for (5 units per call)
  * The free quota is 10 000 units a day ≈ 2 000 polls ≈ 3 hours of live per day.
@@ -15,7 +15,8 @@
 import { EventEmitter } from 'node:events';
 
 const API = 'https://www.googleapis.com/youtube/v3/';
-const channelOf = new Map();   // @handle → channel id (asked once: the handle never changes)
+const channelOf = new Map();   // @handle → {id, uploads} (asked once: the handle never changes)
+const searchedAt = new Map();  // @handle → last search.list time
 
 /** what the host typed → {videoId} or {handle} */
 export function parseYouTubeTarget(raw) {
@@ -54,15 +55,31 @@ export class YouTubeChatConnection extends EventEmitter {
     let videoId = t.videoId;
     if (!videoId) {
       const hk = t.handle.toLowerCase();
-      let channelId = channelOf.get(hk);
-      if (!channelId) {
-        const ch = await this.api('channels', { part: 'id', forHandle: '@' + t.handle });
-        channelId = ch.items && ch.items[0] && ch.items[0].id;
-        if (channelId) channelOf.set(hk, channelId);
+      let ch = channelOf.get(hk);
+      if (!ch) {
+        const r = await this.api('channels', { part: 'id,contentDetails', forHandle: '@' + t.handle });
+        const it = r.items && r.items[0];
+        if (it) { ch = { id: it.id, uploads: it.contentDetails && it.contentDetails.relatedPlaylists && it.contentDetails.relatedPlaylists.uploads }; channelOf.set(hk, ch); }
       }
-      if (!channelId) throw new Error('YouTube channel @' + t.handle + ' not found');
-      const s = await this.api('search', { part: 'id', channelId, eventType: 'live', type: 'video', maxResults: '1' });
-      videoId = s.items && s.items[0] && s.items[0].id && s.items[0].id.videoId;
+      if (!ch) throw new Error('YouTube channel @' + t.handle + ' not found');
+      // cheap way (2 units): a live broadcast is the newest item of the channel's uploads list
+      if (ch.uploads) {
+        const pl = await this.api('playlistItems', { part: 'contentDetails', playlistId: ch.uploads, maxResults: '5' });
+        const ids = (pl.items || []).map(x => x.contentDetails && x.contentDetails.videoId).filter(Boolean);
+        if (ids.length) {
+          const vs = await this.api('videos', { part: 'liveStreamingDetails', id: ids.join(',') });
+          const live = (vs.items || []).find(v => v.liveStreamingDetails && v.liveStreamingDetails.activeLiveChatId && !v.liveStreamingDetails.actualEndTime);
+          if (live) videoId = live.id;
+        }
+      }
+      // expensive way (100 units), at most once every 10 minutes per channel
+      if (!videoId && Date.now() - (searchedAt.get(hk) || 0) > 600000) {
+        searchedAt.set(hk, Date.now());
+        try {
+          const sr = await this.api('search', { part: 'id', channelId: ch.id, eventType: 'live', type: 'video', maxResults: '1' });
+          videoId = sr.items && sr.items[0] && sr.items[0].id && sr.items[0].id.videoId;
+        } catch (e) { if (e.reason === 'keyInvalid') throw e; /* rate limit on search: treat as «not live yet» */ }
+      }
     }
     if (!videoId) { const e = new Error('YouTube channel is not live (offline)'); e.name = 'UserOfflineError'; throw e; }
     const v = await this.api('videos', { part: 'liveStreamingDetails', id: videoId });

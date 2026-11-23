@@ -9,7 +9,7 @@ import { makeFactory, EVENTS } from './fake-tiktok.js';
 const wait = ms => new Promise(r => setTimeout(r, ms));
 
 /** a fake googleapis: one channel, one live video, a chat that grows page by page */
-function fakeApi({ live = true } = {}) {
+function fakeApi({ live = true, inUploads = true } = {}) {
   const calls = [];
   const pages = [
     { items: [{ id: 'old1', snippet: { type: 'textMessageEvent', textMessageDetails: { messageText: 'old message' } }, authorDetails: { channelId: 'UCold', displayName: 'Old' } }] },
@@ -25,9 +25,10 @@ function fakeApi({ live = true } = {}) {
     assert.equal(u.searchParams.get('key'), 'KEY');
     const ok = body => ({ ok: true, status: 200, json: async () => body });
     const p = u.pathname;
-    if (p.endsWith('/channels')) return ok({ items: [{ id: 'UCchan' }] });
+    if (p.endsWith('/channels')) return ok({ items: [{ id: 'UCchan', contentDetails: { relatedPlaylists: { uploads: 'UUchan' } } }] });
+    if (p.endsWith('/playlistItems')) return ok({ items: [{ contentDetails: { videoId: inUploads ? 'VIDEO123456' : 'OLDVIDEO000' } }, { contentDetails: { videoId: 'OLDVIDEO111' } }] });
     if (p.endsWith('/search')) return ok({ items: live ? [{ id: { videoId: 'VIDEO123456' } }] : [] });
-    if (p.endsWith('/videos')) return ok({ items: [{ liveStreamingDetails: live ? { activeLiveChatId: 'CHAT1', concurrentViewers: '42' } : {} }] });
+    if (p.endsWith('/videos')) return ok({ items: u.searchParams.get('id').split(',').map(id => ({ id, liveStreamingDetails: live && id === 'VIDEO123456' ? { activeLiveChatId: 'CHAT1', concurrentViewers: '42' } : { actualEndTime: 'x' } })) });
     if (p.endsWith('/liveChat/messages')) { const b = { ...pages[Math.min(page, pages.length - 1)], nextPageToken: 'p' + (page + 1), pollingIntervalMillis: 10 }; page++; return ok(b); }
     return { ok: false, status: 404, json: async () => ({}) };
   };
@@ -55,12 +56,21 @@ test('chat from a @handle: old messages skipped, only text messages, photo and n
   assert.equal(got[0].user.avatarThumb.urlList[0], 'https://yt3.ggpht.com/s.jpg');
   assert.deepEqual(viewers, [42]);
   assert.ok(ended, 'offlineAt → end');
-  assert.ok(calls.some(x => x.startsWith('search')), 'a handle looks for the live video');
+  assert.ok(calls.some(x => x.startsWith('playlistItems')), 'a handle finds the live in the uploads list (2 units)');
+  assert.ok(!calls.some(x => x.startsWith('search')), 'no expensive search when the uploads list has the live');
+});
+
+test('live not in the uploads list yet → one search (100 units) finds it', async () => {
+  const { fetchFn, calls } = fakeApi({ inUploads: false });
+  const c = new YouTubeChatConnection('@OtherChannel', { apiKey: 'KEY', fetchFn, minDelay: 5, maxDelay: 20 });
+  await c.connect(); c.disconnect();
+  assert.equal(c.videoId, 'VIDEO123456');
+  assert.equal(calls.filter(x => x.startsWith('search')).length, 1);
 });
 
 test('a channel that is not live → offline error', async () => {
   const { fetchFn } = fakeApi({ live: false });
-  const c = new YouTubeChatConnection('@MyChannel', { apiKey: 'KEY', fetchFn });
+  const c = new YouTubeChatConnection('@OfflineChannel', { apiKey: 'KEY', fetchFn });
   await assert.rejects(c.connect(), e => e.name === 'UserOfflineError');
 });
 
