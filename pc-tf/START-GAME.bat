@@ -1,7 +1,15 @@
 @echo off
-rem «صح أم خطأ» on PC: opens the game in a phone-shaped Chrome/Edge window (or the default browser), ready for OBS.
-chcp 65001 >nul
+rem Sahkhata (True/False) on PC: opens the game in a phone-shaped Chrome/Edge window, ready for OBS.
 cd /d "%~dp0"
+if not exist "%~dp0web\tf.html" (
+  echo.
+  echo  The game files are missing here.
+  echo  Right-click Sahkhata-PC.zip, choose "Extract All" ^(Extraire tout^),
+  echo  then open the extracted folder and run START-GAME.bat from there.
+  echo.
+  pause
+  exit /b
+)
 set "PAGE=%~dp0web\tf.html"
 set "CH="
 for %%P in ("%ProgramFiles%\Google\Chrome\Application\chrome.exe" "%ProgramFiles(x86)%\Google\Chrome\Application\chrome.exe" "%LocalAppData%\Google\Chrome\Application\chrome.exe" "%ProgramFiles(x86)%\Microsoft\Edge\Application\msedge.exe" "%ProgramFiles%\Microsoft\Edge\Application\msedge.exe") do (
