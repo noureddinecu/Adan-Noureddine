@@ -86,7 +86,7 @@
     bind('cfNo', closeModal);
     window.addEventListener('pointerdown', () => { Sfx.unlock(); if (screen === 'home' && G.Music && !G.Music.playing && G.homeMusic) G.homeMusic(true); });
     const fontsReady = document.fonts && document.fonts.load ? document.fonts.load('900 20px Cairo', 'صح أم خطأ').catch(() => 0) : Promise.resolve();
-    Promise.all([fontsReady, new Promise(r => setTimeout(r, 1400))]).then(goMenu);
+    Promise.all([fontsReady, new Promise(r => setTimeout(r, 1400))]).then(() => { goMenu(); if (G.Live.autoStart) G.Live.autoStart(); });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })(window);

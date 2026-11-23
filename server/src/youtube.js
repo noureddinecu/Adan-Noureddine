@@ -15,6 +15,7 @@
 import { EventEmitter } from 'node:events';
 
 const API = 'https://www.googleapis.com/youtube/v3/';
+const channelOf = new Map();   // @handle → channel id (asked once: the handle never changes)
 
 /** what the host typed → {videoId} or {handle} */
 export function parseYouTubeTarget(raw) {
@@ -52,8 +53,13 @@ export class YouTubeChatConnection extends EventEmitter {
     if (!t) throw new Error('bad YouTube link');
     let videoId = t.videoId;
     if (!videoId) {
-      const ch = await this.api('channels', { part: 'id', forHandle: '@' + t.handle });
-      const channelId = ch.items && ch.items[0] && ch.items[0].id;
+      const hk = t.handle.toLowerCase();
+      let channelId = channelOf.get(hk);
+      if (!channelId) {
+        const ch = await this.api('channels', { part: 'id', forHandle: '@' + t.handle });
+        channelId = ch.items && ch.items[0] && ch.items[0].id;
+        if (channelId) channelOf.set(hk, channelId);
+      }
       if (!channelId) throw new Error('YouTube channel @' + t.handle + ' not found');
       const s = await this.api('search', { part: 'id', channelId, eventType: 'live', type: 'video', maxResults: '1' });
       videoId = s.items && s.items[0] && s.items[0].id && s.items[0].id.videoId;

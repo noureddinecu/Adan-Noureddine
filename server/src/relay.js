@@ -118,6 +118,7 @@ export function viewersOf(d) {
 export function createRelay(opts) {
   const log = opts.log || (() => {});
   const retryMs = opts.retryMs || 20000;
+  const retryMaxMs = opts.retryMaxMs || retryMs;           // > retryMs: wait longer and longer while offline (saves API quota)
   const normalise = opts.normalise || normaliseUniqueId;   // TikTok username by default (YouTube passes its own)
   const rooms = new Map(); // uniqueId -> room
 
@@ -154,7 +155,7 @@ export function createRelay(opts) {
       conn.on(opts.events.DISCONNECTED, () => { if (!room.closed) { broadcast(room, { t: 'status', state: 'reconnecting', msg: 'disconnected' }); schedule(room, 3000); } });
       conn.on(opts.events.ERROR, e => log('upstream error', room.id, e && (e.message || e.info || e)));
       await conn.connect();
-      room.everConnected = true;
+      room.everConnected = true; room.offlineTries = 0;
       broadcast(room, { t: 'status', state: 'connected', msg: '@' + room.id });
       log('connected', room.id);
     } catch (e) {
@@ -171,7 +172,8 @@ export function createRelay(opts) {
     clearTimeout(room.timer);
     try { room.conn && room.conn.disconnect && room.conn.disconnect(); } catch (_) { /* ignore */ }
     room.conn = null;
-    room.timer = setTimeout(() => connectUpstream(room), ms || retryMs);
+    if (!ms) { room.offlineTries = (room.offlineTries || 0) + 1; ms = Math.min(retryMaxMs, retryMs * Math.pow(2, room.offlineTries - 1)); }
+    room.timer = setTimeout(() => connectUpstream(room), ms);
   }
 
   return {

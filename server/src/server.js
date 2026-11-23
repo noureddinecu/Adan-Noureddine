@@ -46,6 +46,7 @@ export function startServer({ port = PORT, token = TOKEN, createConnection, even
     log,
     createConnection: createYouTube || (target => new YouTubeChatConnection(target, { apiKey: YT_KEY })),
     events: YT_EVENTS,
+    retryMs: 30000, retryMaxMs: 180000,     // a @handle costs 100 quota units per try: 30 s, 1 min, 2 min, then every 3 min
     normalise: raw => { const t = parseYouTubeTarget(raw); return t ? (t.videoId || '@' + t.handle.toLowerCase()) : ''; }
   });
 

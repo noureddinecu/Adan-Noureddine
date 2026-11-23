@@ -818,7 +818,20 @@
       saved = load();
       G.Quiz.init({ cfg: () => cfg, session: () => session, save, Sfx: a.Sfx });
       if (saved && saved.savedAt && Date.now() - saved.savedAt > 12 * 3600e3) saved = null;
+      // PC / OBS: pc-config.js (edited with Notepad) fills the connection, so nothing has to be typed in the game
+      const P = window.PC_CONFIG;
+      if (P) ['source', 'relayUrl', 'token', 'ytLink', 'user'].forEach(k => {
+        const v = String(P[k] || '').trim();
+        if (v && !/^(PUT|ضع|حط)/i.test(v)) cfg[k] = v;
+      });
       wire();
+    },
+    /** PC / OBS: start the live session by itself when pc-config.js says autostart */
+    autoStart() {
+      const P = window.PC_CONFIG;
+      if (!P || !P.autostart || active) return false;
+      fillForm(); startSession(false);
+      return active;
     },
     get active() { return active; },
     openPanel, closePanel,
