@@ -6,7 +6,7 @@
   'use strict';
   const $ = id => document.getElementById(id);
   const Sfx = G.Sfx;
-  const VERSION = '3.20.0';
+  const VERSION = '3.21.0';
   const SKEY = 'sahkhata.app.v1';
 
   // Logo: a green ✓ and a red ✗ on two floors, a little player in the middle
@@ -62,6 +62,7 @@
 
   function bind(id, fn, snd) { const el = $(id); if (el) el.addEventListener('click', e => { Sfx.unlock(); if (snd !== false) Sfx.click(); fn(e); }); }
   function boot() {
+    document.body.classList.toggle('is-pc', !window.AndroidBridge);   // PC / OBS: hide the phone-only buttons and texts
     Sfx.setEnabled(settings.sound);
     const logo = sfx => LOGO.replace(/tl([brg])"/g, 'tl$1' + sfx + '"').replace(/url\(#tl([brg])\)/g, 'url(#tl$1' + sfx + ')');
     $('splashLogo').innerHTML = logo('s'); $('homeLogo').innerHTML = logo('h');

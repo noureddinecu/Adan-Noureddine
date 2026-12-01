@@ -1,6 +1,6 @@
 // End-to-end test of «صح أم خطأ»: relay (fake TikTok upstream) ⇄ WebSocket ⇄ the game in Chromium.
 // Checks the rules: join with «العب», first answer is final, no answer = fall, spectators are ignored,
-// a gift brings a fallen player back (max 2), no comeback in the final stage, last one standing wins.
+// gifts are ignored (no comeback, nothing shown), last one standing wins.
 import { startServer } from '../src/server.js';
 import { makeFactory, EVENTS } from './fake-tiktok.js';
 import { createRequire } from 'node:module';
@@ -62,28 +62,24 @@ check(!s.players.nour.alive && !s.players.amine.alive, 'wrong answers fall');
 check(!s.players.yassine.alive, 'no answer = falls too (stayed in the middle)');
 check(['salma', 'hamza', 'sara', 'omar', 'imane'].every(u => s.players[u].alive), 'right answers stay (5 left)');
 
-// --- spectators are ignored; a gift brings one back (max 2) — but 5 left = final stage (finalAt=5): no comeback
+// --- gifts play no part (v3.21): no comeback, nothing shown on screen, not even in the host's comment list
 up().gift('nour', { name: 'Rose', coins: 1, combo: false, repeats: [1] });
-await wait(700);
+await p.evaluate(() => { Live._debug().cfg.finalAt = 3; });      // even outside the final stage
+up().gift('amine', { name: 'Rose', coins: 1, combo: true, repeats: [1, 5] });
+await wait(900);
 s = await st();
-check(!s.players.nour.next && !s.players.nour.alive, 'final stage (5 left): a gift does NOT bring a player back');
-
-// set the final stage lower to test the comeback
-await p.evaluate(() => { Live._debug().cfg.finalAt = 3; });
-up().gift('amine', { name: 'Rose', coins: 1, combo: false, repeats: [1] });
-await wait(700);
-s = await st();
-check(s.players.amine.next && s.players.amine.rev === 1, 'a fallen player who sends a gift comes back at the next question (1/2)');
-await p.screenshot({ path: shots + '/tf_revive.png' });
+check(!s.players.nour.alive && !s.players.nour.next && !s.players.amine.alive && !s.players.amine.next, 'a gift does NOT bring a fallen player back');
+check(await p.evaluate(() => !/Rose|🎁|🌹|هدية/.test(document.getElementById('quizHud').innerText)), 'a gift shows nothing on the game screen');
+await p.screenshot({ path: shots + '/tf_gift_ignored.png' });
 
 // --- Q2
 await p.waitForFunction(() => Quiz.phase === 'question', null, { timeout: 20000 });
 s = await st();
-check(s.players.amine.alive, 'amine is back in the game for question 2');
+check(!s.players.amine.alive, 'amine stays out at question 2');
 const truth2 = await p.evaluate(() => Quiz._debug().st.q.truth);
 up().chat('nour', R(truth2));                                   // spectator: ignored
-up().chat('salma', R(truth2)); up().chat('hamza', R(truth2)); up().chat('amine', R(truth2));
-up().chat('sara', Wr(truth2)); up().chat('omar', Wr(truth2)); up().chat('imane', Wr(truth2));
+up().chat('salma', R(truth2)); up().chat('hamza', R(truth2)); up().chat('sara', R(truth2));
+up().chat('omar', Wr(truth2)); up().chat('imane', Wr(truth2));
 await wait(700);
 s = await st();
 check(!s.players.nour.alive && s.players.nour.ans === (truth1 ? 'no' : 'yes'), 'a spectator\'s answer is ignored (still a spectator, answer not taken)');
@@ -95,7 +91,7 @@ check(Object.values(s.players).filter(x => x.alive).length === 3, '3 left after 
 // --- Q3: only salma right → winner
 await p.waitForFunction(() => Quiz.phase === 'question', null, { timeout: 20000 });
 const truth3 = await p.evaluate(() => Quiz._debug().st.q.truth);
-up().chat('salma', R(truth3)); up().chat('hamza', Wr(truth3)); up().chat('amine', Wr(truth3));
+up().chat('salma', R(truth3)); up().chat('hamza', Wr(truth3)); up().chat('sara', Wr(truth3));
 await wait(600);
 await p.evaluate(() => Quiz.ctl.reveal());
 await p.waitForFunction(() => Quiz.phase === 'winner', null, { timeout: 15000 }); await wait(1200);
@@ -108,7 +104,7 @@ await p.evaluate(() => Quiz.ctl.next());
 await p.waitForFunction(() => Quiz.phase === 'podium', null, { timeout: 10000 }); await wait(9000);   // the places appear one by one
 await p.screenshot({ path: shots + '/tf_podium.png' });
 const rk = await p.evaluate(() => Quiz._debug().st.ranking);
-check(rk[0] === 'salma' && rk[1] === 'hamza', 'podium: champion salma, runner-up hamza (fell last, more right answers than amine) — ' + rk.slice(0, 4).join(','));
+check(rk[0] === 'salma' && ['hamza', 'sara'].includes(rk[1]), 'podium: champion salma, runner-up from the last question — ' + rk.slice(0, 4).join(','));
 check(await p.evaluate(() => document.querySelectorAll('.tf-pod .pd').length + document.querySelectorAll('.tf-pod .pd-four').length) >= 4, 'podium shows the last four');
 // --- next round: everybody falls → no winner
 await p.evaluate(() => Quiz.ctl.next());

@@ -1,4 +1,4 @@
-صح أم خطأ v3.20.0 — نسخة الحاسوب (OBS + TikTok LIVE)
+صح أم خطأ v3.21.0 — نسخة الحاسوب (OBS + TikTok LIVE)
 
 1) فك الملف: كليك يمين على Sahkhata-PC.zip ← Extraire tout.
 2) حل web\pc-config.js بـ Bloc-notes وعمّر 3 خانات:

@@ -1172,3 +1172,7 @@ body.tf-app #control .cp-group.open .cp-chev { transform: rotate(180deg); paddin
   box-shadow: 0 0 0 0.1em #fff, 0 0 0 0.16em rgba(0, 0, 0, .28), 0 0.16em 0.35em rgba(0, 0, 0, .42) !important; }
 .tp-tag { background: rgba(15, 11, 36, .86) !important; border: 1px solid rgba(255, 255, 255, .22); padding: 0.08em 0.55em !important; }
 .tp.champ-dance { opacity: 1 !important; }
+
+/* v3.21: phone-only / PC-only parts (body.is-pc is set when there is no Android app around the game) */
+body.is-pc .only-phone { display: none !important; }
+body:not(.is-pc) .only-pc { display: none !important; }

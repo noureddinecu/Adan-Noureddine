@@ -96,6 +96,7 @@
   }
 
   function onGiftMsg(g) {
+    return;   // v3.21: gifts play no part in the game and are never shown (no thanks, no comeback)
     if (!session || !g) return;
     const uid = String(g.u || g.n || '').slice(0, 64);
     if (!uid) return;
@@ -215,7 +216,7 @@
             }
           }
           if (Math.random() < 0.06) { const p = people[(Math.random() * people.length) | 0]; onChat({ u: p.u, n: p.n, a: p.a, c: CHAT[(Math.random() * CHAT.length) | 0] }); }
-          if (Math.random() < 0.002) { const p = people[(Math.random() * people.length) | 0]; const big = Math.random() < 0.15; onGiftMsg({ u: p.u, n: p.n, a: p.a, gname: big ? 'Perfume' : 'Rose', coins: big ? 20 : 1, count: big ? 1 : 1 + ((Math.random() * 5) | 0), gimg: '' }); }
+          if (false && Math.random() < 0.002) { const p = people[(Math.random() * people.length) | 0]; const big = Math.random() < 0.15; onGiftMsg({ u: p.u, n: p.n, a: p.a, gname: big ? 'Perfume' : 'Rose', coins: big ? 20 : 1, count: big ? 1 : 1 + ((Math.random() * 5) | 0), gimg: '' }); }
         }, 300);
       },
       stop() { clearInterval(iv); setConn('off', 'جاهز للبث المباشر'); }
@@ -353,7 +354,6 @@
     const cells = [
       ['الصوت 🔊', G.Music ? (G.Music.state === 'running' ? (G.Music.playing ? 'يعمل ✓' : 'متوقف') : 'مقفل (المس الشاشة)') : '—'],
       ['المشاركون', parts], ['التعليقات', session.comments], ...G.Quiz.stats(),
-      ['الهدايا 🌹', (session.gifts || 0) + ' (' + (session.coins || 0) + ' عملة)'],
       ['المشاهدون الآن', viewers || '—'], ['أعلى عدد مشاهدين', session.peakViewers || '—'],
       ['مدة الجلسة', mins + ' د'], ['الذاكرة', mem]
     ];
@@ -441,7 +441,7 @@
     const N = Native();
     let ok = false;
     if (N && N.openTikTok) try { ok = N.openTikTok(); } catch (e) { /* */ }
-    if (!ok) api.alert('TikTok', 'لم نجد تطبيق TikTok على هذا الهاتف. تأكد من تثبيته أو افتحه يدوياً.');
+    if (!ok && N) api.alert('TikTok', 'لم نجد تطبيق TikTok على هذا الهاتف. تأكد من تثبيته أو افتحه يدوياً.');
   }
 
   /* ---------------- public API ---------------- */

@@ -33,7 +33,7 @@
       <button class="btn primary huge" id="hLive"><span class="live-dot"></span><span>ابدأ بث TikTok LIVE</span><small>لوحة التحكم والإعدادات</small></button>
       <button class="btn home-btn" id="hDemo">🧪 جرّب اللعبة الآن (مشاهدون وهميون)</button>
       <button class="btn home-btn" id="hTestSound">🔊 جرّب الصوت</button>
-      <button class="btn home-btn" id="hGuide">📖 كيف أبدأ البث من الهاتف؟</button>
+      <button class="btn home-btn" id="hGuide"><span class="only-phone">📖 كيف أبدأ البث من الهاتف؟</span><span class="only-pc">📖 كيف أبدأ البث من الحاسوب؟</span></button>
     </div>
   </section>
 
@@ -82,7 +82,7 @@
           <button class="cp-cta" id="cpStart"><span class="live-dot"></span><span>ابدأ جلسة TikTok LIVE</span></button>
           <button class="cp-btn accent" id="cpResume" style="display:none"></button>
           <div class="cp-row2">
-            <button class="cp-btn" id="cpTikTok">♪ افتح TikTok</button>
+            <button class="cp-btn only-phone" id="cpTikTok">♪ افتح TikTok</button>
             <button class="cp-btn" id="cpGuide">📖 دليل البث</button>
           </div>
         </div>
@@ -98,10 +98,11 @@
             <button class="cp-btn" id="cpSound">🔊 الصوت</button>
           </div>
           <div class="cp-row2">
-            <button class="cp-btn" id="cpTikTok2">♪ افتح TikTok</button>
+            <button class="cp-btn only-phone" id="cpTikTok2">♪ افتح TikTok</button>
             <button class="cp-btn danger" id="cpEnd">⏹️ إنهاء الجلسة</button>
           </div>
-          <p class="cp-tip">💡 أثناء البث: <b>زر الصوت +</b> للتالي · <b>زر الصوت −</b> للاستراحة ☕. الضغط المطوّل في الزاوية العلوية يفتح هذه اللوحة.</p>
+          <p class="cp-tip only-phone">💡 أثناء البث: <b>زر الصوت +</b> للتالي · <b>زر الصوت −</b> للاستراحة ☕. الضغط المطوّل في الزاوية العلوية يفتح هذه اللوحة.</p>
+          <p class="cp-tip only-pc">⌨️ أزرار لوحة المفاتيح: <b>Esc</b> لوحة التحكم · <b>N</b> السؤال التالي · <b>المسافة</b> استراحة ☕ · <b>F</b> شاشة كاملة.</p>
         </div>
 
         <div class="cp-box cp-form">
@@ -157,22 +158,7 @@
               </select>
             </label>
           </div>
-          <div class="cp-2col">
-            <label>العودة بهدية (لكل لاعب)
-              <select id="cp_reviveMax">
-                <option value="0">ممنوعة</option><option value="1">مرة</option>
-                <option value="2">مرتان ★</option><option value="3">3 مرات</option>
-              </select>
-            </label>
-            <label>أقل قيمة للعودة
-              <select id="cp_reviveMin">
-                <option value="1">أي هدية (وردة) ★</option><option value="5">5 عملات+</option>
-                <option value="10">10 عملات+</option><option value="30">30 عملة+</option>
-                <option value="100">100 عملة+</option>
-              </select>
-            </label>
-          </div>
-          <label>المرحلة النهائية (لا عودة بالهدية) عندما يبقى
+          <label>المرحلة النهائية عندما يبقى
             <select id="cp_finalAt">
               <option value="5">5 لاعبين</option><option value="10">10 لاعبين ★</option>
               <option value="15">15 لاعباً</option><option value="20">20 لاعباً</option>
@@ -202,7 +188,7 @@
         </div>
 
         <div class="cp-box cp-form">
-          <h3 class="cp-sec-h">🎵 الموسيقى والهدايا</h3>
+          <h3 class="cp-sec-h">🎵 الموسيقى</h3>
           <div class="cp-sw"><span>🎵 تشغيل الموسيقى الحماسية</span><label class="switch"><input type="checkbox" id="cp_music"><i></i></label></div>
           <label>المقطع الموسيقي
             <select id="cp_musicSong">
@@ -223,7 +209,6 @@
               <option value="0.7">مرتفع</option><option value="0.9">مرتفع جداً</option>
             </select>
           </label>
-          <div class="cp-sw"><span>🎁 تفعيل الشكر على الهدايا</span><label class="switch"><input type="checkbox" id="cp_giftThanks"><i></i></label></div>
           <button class="cp-btn accent" id="cpTestSound" type="button">🔊 تجربة الصوت والموسيقى</button>
         </div>
 
@@ -255,8 +240,8 @@
             </select>
           </label>
           <div class="cp-sw"><span>📐 إظهار حدود شاشة TikTok (للتجربة)</span><label class="switch"><input type="checkbox" id="cp_showGuides"><i></i></label></div>
-          <div class="cp-sw"><span>🔊 التحكم بأزرار الصوت (+ / −)</span><label class="switch"><input type="checkbox" id="cp_volKeys"><i></i></label></div>
-          <button class="cp-btn" id="cpBattery" type="button">🔋 إعدادات بطارية الهاتف (منع الإغلاق)</button>
+          <div class="cp-sw only-phone"><span>🔊 التحكم بأزرار الصوت (+ / −)</span><label class="switch"><input type="checkbox" id="cp_volKeys"><i></i></label></div>
+          <button class="cp-btn only-phone" id="cpBattery" type="button">🔋 إعدادات بطارية الهاتف (منع الإغلاق)</button>
         </div>
       </div>
 
@@ -280,6 +265,7 @@
 
   <section id="liveGuide" class="modal">
     <div class="dialog card help">
+      <div class="only-phone">
       <h2>البث من الهاتف</h2>
       <ol>
         <li>املأ <b>الإعدادات</b> في لوحة التحكم: حسابك ورابط الخادم (أو جرّب <b>وضع التجربة</b>).</li>
@@ -292,6 +278,18 @@
       </ol>
       <p class="cp-note">⚠️ يمنح TikTok خاصية Mobile Gaming / مشاركة الشاشة لبعض الحسابات فقط (غالباً 18+ مع عدد معيّن من المتابعين، وتختلف حسب البلد). إذا لم تجدها في حسابك فلا يوجد تطبيق يستطيع إضافتها.</p>
       <button class="btn" id="guideTikTok">♪ افتح TikTok دابا</button>
+      </div>
+      <div class="only-pc">
+      <h2>البث من الحاسوب</h2>
+      <ol>
+        <li>في ملف <b>pc-config.js</b> (داخل مجلد web) اكتب: حسابك على TikTok ورابط الخادم والرمز السري.</li>
+        <li>في برنامج OBS أضف هذه اللعبة كمصدر <b>متصفح</b> بمقاس 1080×1920، وفعّل صوتها، وأطفئ الميكروفون إن لم تحتجه.</li>
+        <li>ابدأ البث على TikTok: إما ببرنامج <b>TikTok LIVE Studio</b> مع الكاميرا الافتراضية لـ OBS، أو بمفتاح البث من صفحة LIVE Producer.</li>
+        <li>بعد أن يبدأ البث، حدّث مصدر اللعبة في OBS: تبدأ الجلسة وتتصل بحسابك وحدها.</li>
+        <li>تحكّم من لوحة المفاتيح: <b>Esc</b> لوحة التحكم · <b>N</b> التالي · <b>المسافة</b> استراحة · <b>F</b> شاشة كاملة.</li>
+        <li>أضف صورتك أو صوتك في البث من حين لآخر، حتى يرى TikTok أن شخصاً حقيقياً يقدّم البث.</li>
+      </ol>
+      </div>
       <button class="btn primary" id="guideOk">فهمت</button>
     </div>
   </section>

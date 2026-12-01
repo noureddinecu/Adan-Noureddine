@@ -422,6 +422,7 @@
     return a === 'yes' ? 'نعم ✓' : 'لا ✓';
   }
   function onGift(g, p, uid) {
+    return '';   // v3.21: gifts are ignored
     const coins = Math.max(1, Number(g.coins) || 1) * Math.max(1, Number(g.count) || 1);
     p.coins = (p.coins || 0) + coins; p.gifts = (p.gifts || 0) + Math.max(1, Number(g.count) || 1);
     const s = S(); if (s) { s.coins = (s.coins || 0) + coins; s.gifts = (s.gifts || 0) + Math.max(1, Number(g.count) || 1); }
@@ -800,7 +801,7 @@
       ? `<span class="tb mid">🎮 ${players(Object.keys(st.players).length)}</span>`
       : `<span class="tb no">لا ✗ ${no}</span><span class="tb mid">؟ ${al.length - yes - no}</span><span class="tb yes">نعم ✓ ${yes}</span>`
         + `<span class="tb left">باقٍ ${al.length}</span>`
-        + (st.qNo > 1 && al.length <= num(cfg().finalAt, 10) ? `<span class="tb final-b">🔥 النهائي — لا عودة!</span>` : '');
+        + (st.qNo > 1 && al.length <= num(cfg().finalAt, 10) ? `<span class="tb final-b">🔥 المرحلة النهائية</span>` : '');
   }
 
   /* ---------------- gift cards ---------------- */
