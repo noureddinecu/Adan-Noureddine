@@ -6,7 +6,7 @@
   'use strict';
   const $ = id => document.getElementById(id);
   const Sfx = G.Sfx;
-  const VERSION = '3.21.0';
+  const VERSION = '3.22.0';
   const SKEY = 'sahkhata.app.v1';
 
   // Logo: a green ✓ and a red ✗ on two floors, a little player in the middle
@@ -72,6 +72,7 @@
     G.Live.init({ game, Sfx, show, screen: () => screen, goMenu, openModal, alert: alertBox, confirm: confirmBox, toggleSound, soundOn: () => settings.sound });
     bind('hLive', () => G.Live.openPanel());
     bind('hDemo', () => G.Live.quickDemo());
+    bind('hSettings', () => G.Live.openPanel());
     bind('hGuide', () => openModal('liveGuide'));
     bind('guideOk', closeModal);
     bind('hSound', toggleSound, false);

@@ -41,7 +41,7 @@
       const d = JSON.parse(localStorage.getItem(KEY) || 'null');
       if (d) {
         cfg = Object.assign({}, DEFAULT_CFG, d.cfg || {});
-        if (cfg.source !== 'relay' && cfg.source !== 'sim') cfg.source = 'relay';
+      if (cfg.source !== 'relay' && cfg.source !== 'sim') cfg.source = 'relay';
         cfg.musicRotate = 15;
         cfg.giftShow = 4;
         cfg.applause = true;
@@ -407,6 +407,7 @@
     on('cpReset', () => api.confirm('مسح بيانات الجلسة؟', 'ستُمسح إحصائيات جميع المشاركين والتعليقات.', () => { if (session) { session.participants = {}; session.rounds = []; session.comments = 0; recent.length = 0; saveNow(); renderStats(); } }));
     $('cp_source').addEventListener('change', () => { syncSourceRows(); readForm(); });
     document.querySelectorAll('#control input, #control select').forEach(el => el.addEventListener('change', () => { readForm(); bumpIdle(); }));
+    ['cp_user', 'cp_relayUrl', 'cp_token'].forEach(id => { const el = $(id); if (el) el.addEventListener('input', () => { readForm(); saveNow(); }); });   // kept while typing (OBS «Interagir»)
     $('control').addEventListener('pointerdown', bumpIdle);
 
     const hot = $('qzHot');
@@ -456,12 +457,19 @@
         const v = String(P[k] || '').trim();
         if (v && !/^(PUT|ضع|حط)/i.test(v)) cfg[k] = v;
       });
+      if (!Native() && !saved && !P) cfg.source = 'relay';            // PC: a fresh game is set for TikTok LIVE, not the rehearsal
       if (cfg.source !== 'relay' && cfg.source !== 'sim') cfg.source = 'relay';
       wire();
+      // wake the Render server as soon as the app opens, then every 4 minutes while it stays open
+      const wake = () => { if (cfg.source === 'relay' && String(cfg.relayUrl || '').trim()) fetch(relayUrls().health).catch(() => {}); };
+      wake(); setInterval(wake, 240000);
     },
+    /** PC / OBS: start by itself when the account and the server are filled
+     *  (typed once in the settings, kept by the browser / OBS — or written in pc-config.js) */
     autoStart() {
-      const P = window.PC_CONFIG;
-      if (!P || !P.autostart || active) return false;
+      const P = window.PC_CONFIG, pc = !Native();
+      if (active || !(pc || (P && P.autostart)) || (P && P.autostart === false)) return false;
+      if (cfg.source !== 'relay' || !String(cfg.user || '').replace(/^@/, '').trim() || !String(cfg.relayUrl || '').trim()) return false;
       fillForm(); startSession(false);
       return active;
     },
