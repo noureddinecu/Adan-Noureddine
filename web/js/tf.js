@@ -26,6 +26,9 @@
   /* ---------------- words (all languages) ---------------- */
   function norm(s) {
     return String(s || '').toLowerCase()
+      .replace(/[٠-٩]/g, d => String(d.charCodeAt(0) - 0x660))
+      .replace(/[۰-۹]/g, d => String(d.charCodeAt(0) - 0x6F0))
+      .replace(/[1-9]\uFE0F?\u20E3/g, m => m[0])
       .replace(/[ً-ْـ]/g, '')                  // harakat + tatweel
       .replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي')
       .normalize('NFD').replace(/[̀-ͯ]/g, '')       // é → e, ã → a, ı stays
@@ -133,33 +136,70 @@
   }
   /** at the start of every round: a group with too few questions left gives way to the next one */
   function checkSet() { loadProg(); if (SETS().length && (leftIn(prog.set, 0) < 4 || leftAll(prog.set) < 12)) gotoSet(prog.set + 1); }
-  // stage of the question: 0 easy, 1 medium, 2 hard (the hard part also borrows medium when it runs out)
-  function nextStatement(level) {
+  /* ---------------- smart wave difficulty & traps (v3.17.0) ---------------- */
+  const TRAPS_KEY = 'sahkhata.traps.v1';
+  const WAVE = ['easy', 'trap', 'medium', 'easy', 'hard', 'trap', 'medium', 'hard', 'easy', 'trap', 'hard', 'medium'];
+  let usedTraps = null;
+  function loadTraps() {
+    if (usedTraps) return usedTraps;
+    try { usedTraps = JSON.parse(localStorage.getItem(TRAPS_KEY) || '[]'); } catch (e) { usedTraps = []; }
+    if (!Array.isArray(usedTraps)) usedTraps = [];
+    return usedTraps;
+  }
+  function saveTraps() { try { localStorage.setItem(TRAPS_KEY, JSON.stringify(usedTraps)); } catch (e) { /* */ } }
+  function wantTruth() {
+    const h = st.truths || (st.truths = []), last2 = h.slice(-2);
+    const yes = h.filter(Boolean).length, no = h.length - yes;
+    if (last2.length === 2 && last2[0] === last2[1]) return !last2[0];
+    if (Math.abs(yes - no) >= 2) return yes < no;
+    return null;
+  }
+  function pickTrap() {
+    const traps = window.TF_TRAPS || [];
+    if (!traps.length) return null;
+    loadTraps();
+    let u = new Set(usedTraps);
+    let pool = traps.filter(x => !u.has(x[2]));
+    if (!pool.length) { usedTraps = []; u = new Set(); pool = traps.slice(); }
+    const wt = wantTruth();
+    const side = wt === null ? pool : pool.filter(x => x[1] === wt);
+    const x = rnd(side.length ? side : pool);
+    usedTraps.push(x[2]); saveTraps();
+    (st.truths || (st.truths = [])).push(x[1]);
+    return { id: 'tr:' + x[2], truth: x[1], text: x[2], fix: x[3] || '', diff: 'trap' };
+  }
+  function waveKind() {
+    const q = Math.max(1, st.qNo), n = alive().length;
+    let kind = WAVE[(q - 1) % WAVE.length];
+    if (n <= num(cfg().finalAt, 10) && q > 1 && kind === 'easy') kind = q % 2 === 0 ? 'trap' : 'medium';
+    return kind;
+  }
+
+  // stage of the question: wave mixes easy / trap / medium / hard dynamically
+  function nextStatement(kind) {
+    if (kind === 'trap') { const tr = pickTrap(); if (tr) return tr; kind = 'hard'; }
+    const lv = kind === 'easy' ? 1 : kind === 'medium' ? 2 : 3;
     const sets = SETS();
-    if (!sets.length) { const q = generated(Math.min(3, level)); return q; }
+    if (!sets.length) { const q = generated(lv); q.diff = kind; return q; }
     loadProg();
-    const want = level <= 1 ? 0 : level === 2 ? 1 : 2;
+    const want = lv <= 1 ? 0 : lv === 2 ? 1 : 2;
     const order = want === 0 ? [0, 1, 2] : want === 1 ? [1, 2, 0] : [2, 1, 0];
     for (let pass = 0; pass < 2; pass++) {
       const g = sets[prog.set], used = usedOf(prog.set), u = new Set(used);
       for (const s of order) {
         let pool = (g[s] || []).filter(x => !u.has(x[2]));
-        if (s === 2) { const top = pool.filter(x => x[0] >= 4); if (level >= 4 && top.length) pool = top; else if (level < 4 && pool.length > top.length) pool = pool.filter(x => x[0] < 4); }
+        if (s === 2) { const top = pool.filter(x => x[0] >= 4); if (st.qNo > 10 && top.length) pool = top; else if (st.qNo <= 10 && pool.length > top.length) pool = pool.filter(x => x[0] < 4); }
         if (pool.length) {
-          // never the same answer 3 times in a row; otherwise keep «yes» and «no» about even in the round
-          const h = st.truths || (st.truths = []), last2 = h.slice(-2);
-          const yes = h.filter(Boolean).length, no = h.length - yes;
-          let want = null;
-          if (last2.length === 2 && last2[0] === last2[1]) want = !last2[0];
-          else if (Math.abs(yes - no) >= 2) want = yes < no;
-          const side = want === null ? pool : pool.filter(x => x[1] === want);
-          const x = rnd(side.length ? side : pool); used.push(x[2]); saveProg(); h.push(x[1]);
-          return { id: 's:' + x[2], truth: x[1], text: x[2], fix: x[3] || '', set: prog.set + 1 };
+          const wt = wantTruth();
+          const side = wt === null ? pool : pool.filter(x => x[1] === wt);
+          const x = rnd(side.length ? side : pool); used.push(x[2]); saveProg(); (st.truths || (st.truths = [])).push(x[1]);
+          const diff = s === 0 ? 'easy' : s === 1 ? 'medium' : 'hard';
+          return { id: 's:' + x[2], truth: x[1], text: x[2], fix: x[3] || '', set: prog.set + 1, diff };
         }
       }
       gotoSet(prog.set + 1);
     }
-    return generated(Math.min(3, level));
+    const q = generated(lv); q.diff = kind; return q;
   }
   G.TfSets = { get current() { return loadProg().set + 1; }, left: () => leftAll(loadProg().set), count: () => SETS().length, reset() { prog = { set: 0, used: {} }; saveProg(); } };
 
@@ -170,11 +210,27 @@
 
   /* ---------------- state ---------------- */
   let phase = 'idle', phaseEnds = 0, paused = false, pausedLeft = 0, tickTimer = null;
-  let st = null;          // { round, qNo, used:Set, players:{uid:{n,a,alive,revives,ans,el}}, q, finalSaid, reviveHinted, lastHurry }
+  const roundTimers = [];
+  function later(fn, ms) {
+    const id = setTimeout(() => {
+      const i = roundTimers.indexOf(id);
+      if (i >= 0) roundTimers.splice(i, 1);
+      fn();
+    }, ms);
+    roundTimers.push(id);
+    return id;
+  }
+  function closeDoors() {
+    ['mid', 'no', 'yes'].forEach(z => { const el = $('tf_' + z); if (el) el.classList.remove('open'); });
+  }
+  function clearTimers() {
+    while (roundTimers.length) clearTimeout(roundTimers.pop());
+    closeDoors();
+  }
+  let st = null;          // { round, qNo, players:{uid:{n,a,alive,revives,ans}}, q, finalSaid, reviveHinted, hurry }
   const left = () => Math.max(0, Math.ceil((phaseEnds - Date.now()) / 1000));
   function freshRound() {
-    const used = st ? st.used : new Set();
-    st = { round: (st ? st.round : 0) + 1, qNo: 0, used, players: {}, q: null, finalSaid: false, reviveHinted: false, hurry: false, lobbyWarn: false };
+    st = { round: (st ? st.round : 0) + 1, qNo: 0, players: {}, q: null, finalSaid: false, reviveHinted: false, hurry: false, lobbyWarn: false };
   }
   const alive = () => Object.keys(st.players).filter(u => st.players[u].alive);
   // difficulty climbs every 4 questions: 1-4 easy, 5-8 medium, 9-12 hard, 13+ the hardest of the group;
@@ -225,13 +281,20 @@
     setPhase('ready', 3000);
   }
   function ask() {
-    // bring back the players revived by a gift; everybody stands in the middle (most are already walking back there)
-    Object.keys(st.players).forEach(u => { const pl = st.players[u]; if (pl.reviveNext) { pl.reviveNext = false; pl.alive = true; placeMiddle(u, true); } });
+    clearTimers();
+    // bring back the players revived by a gift with a neon/gold halo; everybody stands in the middle
+    Object.keys(st.players).forEach(u => {
+      const pl = st.players[u];
+      if (pl.reviveNext) {
+        pl.reviveNext = false; pl.alive = true; placeMiddle(u, true);
+        const el = els[u]; if (el) { el.classList.add('revived'); later(() => el.classList.remove('revived'), 4200); }
+      }
+    });
     st.qNo++; st.hurry = false;
     alive().forEach(u => { st.players[u].ans = null; if (!els[u] || els[u].dataset.zone !== 'mid') placeMiddle(u); });
     const n = alive().length;
     if (n <= num(cfg().finalAt, 10) && !st.finalSaid && st.qNo > 1) { st.finalSaid = true; }
-    st.q = nextStatement(level());
+    st.q = nextStatement(waveKind());
     st.q.start = Date.now();
     setPhase('question', num(cfg().qTime, 15) * 1000);
   }
@@ -250,29 +313,54 @@
     before.forEach(u => { if (st.players[u].ans === right) st.players[u].rights = (st.players[u].rights || 0) + 1; });
     st.lastOut = out.length; st.lastSilent = silent;
     const s = S(); before.forEach(u => { const p = s && s.participants[u]; if (p && st.players[u].ans === right) { p.correct = (p.correct || 0) + 1; } });
-    st.fallAt = Date.now(); setPhase('fall', 8000); setTimeout(render, 1650);
+    st.fallAt = Date.now(); setPhase('fall', 8000); later(() => { if (!paused && phase === 'fall') render(); }, 1650);
     dropFloors(right, out);
     api.Sfx.trapdoor();
-    if (out.length) setTimeout(() => api.Sfx.fallScream(out.length), 300);   // «waaa…» down into the pit
+    if (out.length) later(() => { if (!paused) api.Sfx.fallScream(out.length); }, 300);   // «waaa…» down into the pit
     // as soon as the doors are closed again, the players who stayed walk calmly back to the middle
     const stay = before.filter(u => !out.includes(u)), round = st.round;
-    setTimeout(() => {
-      if (!st || st.round !== round) return;
+    const walkBack = () => {
+      if (!st || st.round !== round || phase !== 'fall') return;
+      if (paused) { later(walkBack, 400); return; }
       const back = stay.filter(u => st.players[u] && st.players[u].alive);
       back.forEach(u => { if (els[u]) els[u].dataset.zone = 'away'; });   // the middle is empty again
       back.forEach(u => { if (els[u]) { els[u].classList.remove('noname'); els[u]._goal = 'mid'; } });
       sizeFor('mid', back.length);
       back.forEach(u => { if (els[u]) { const [x, y] = spot('mid', u); walkTo(els[u], x, y, 'mid'); } });
-    }, 2800);
+    };
+    later(walkBack, 2800);
   }
   function afterFall() {
     const n = alive().length;
     if (n === 0) { setPhase('nowinner', 7000); api.Sfx.lose(); return; }
     if (n === 1) {
       const u = alive()[0];
-      const s = S(); const p = s && s.participants[u]; if (p) { p.wins = (p.wins || 0) + 1; p.pts = (p.pts || 0) + 100; }
-      st.winner = u; st.ranking = ranking(); setPhase('winner', 6000);
-      api.Sfx.fanfare(); setTimeout(() => api.Sfx.applause(), 400); setTimeout(() => api.Sfx.applause(), 2600);
+      const s = S(); const p = s && s.participants[u];
+      if (p) { p.wins = (p.wins || 0) + 1; p.pts = (p.pts || 0) + 100; }
+      let streak = 1;
+      if (s) {
+        s.streaks = s.streaks || {};
+        const prev = s.lastWinner === u ? (s.streaks[u] || 1) : 0;
+        streak = prev + 1;
+        s.streaks = { [u]: streak };
+        s.lastWinner = u;
+      }
+      st.winner = u; st.winStreak = streak; st.ranking = ranking();
+      // Move the actual champion into the center of the arena to celebrate like in a stadium!
+      const wel = ensureEl(u);
+      wel.classList.remove('fall', 'noname', 'revived');
+      // Ensure exactly ONE crown on the champion (never duplicated)
+      const oldCrown = wel.querySelector('.tp-crown');
+      if (oldCrown) oldCrown.remove();
+      const tpIn = wel.querySelector('.tp-in');
+      if (tpIn) tpIn.insertAdjacentHTML('afterbegin', `<div class="tp-crown win-c">👑${streak > 1 ? `<i>🔥×${streak}</i>` : ''}</div>`);
+      zs.mid = 1.38;
+      walkTo(wel, 0.5, 0.62, 'mid');
+      later(() => { if (phase === 'winner' && els[u]) els[u].classList.add('champ-dance'); }, 450);
+      setPhase('winner', 6800);
+      api.Sfx.fanfare();
+      later(() => { if (!paused && phase === 'winner') api.Sfx.applause(); }, 400);
+      later(() => { if (!paused && phase === 'winner') api.Sfx.applause(); }, 2800);
       return;
     }
     // between two questions: «12 players left out of 40 · next question, read it well»
@@ -284,7 +372,7 @@
     const k = Math.min(10, (st.ranking || []).length);
     setPhase('podium', TOP_FROM + Math.max(0, k - 4) * TOP_STEP + 5000);
     const round = st.round, at = [...POD_STEP.slice(0, Math.min(4, k)), ...Array.from({ length: Math.max(0, k - 4) }, (_, i) => TOP_FROM + i * TOP_STEP)];
-    at.forEach((ms, i) => setTimeout(() => { if (st && st.round === round && phase === 'podium' && (i < 4 || i % 2 === 0)) api.Sfx.applause(); }, ms + 150));
+    at.forEach((ms, i) => later(() => { if (!paused && st && st.round === round && phase === 'podium' && (i < 4 || i % 2 === 0)) api.Sfx.applause(); }, ms + 150));
   }
 
   function tick() {
@@ -333,11 +421,11 @@
     renderCounts();
     return a === 'yes' ? 'نعم ✓' : 'لا ✓';
   }
-  function onGift(g, p) {
+  function onGift(g, p, uid) {
     const coins = Math.max(1, Number(g.coins) || 1) * Math.max(1, Number(g.count) || 1);
     p.coins = (p.coins || 0) + coins; p.gifts = (p.gifts || 0) + Math.max(1, Number(g.count) || 1);
     const s = S(); if (s) { s.coins = (s.coins || 0) + coins; s.gifts = (s.gifts || 0) + Math.max(1, Number(g.count) || 1); }
-    const uid = g.u || p.n;
+    uid = uid || g.u || p.n;
     if (!st || phase === 'idle') return 'هدية';
     let pl = st.players[uid];
     let why = 'هدية 🎁';
@@ -369,18 +457,65 @@
    * ================================================================= */
   const COLORS = ['#3B82F6', '#EC4899', '#14B8A6', '#F59E0B', '#8B5CF6', '#22C55E', '#EF4444', '#06B6D4', '#F97316', '#A855F7'];
   function hash(s) { let h = 0; for (const ch of String(s)) h = (h * 31 + ch.charCodeAt(0)) | 0; return Math.abs(h); }
+  let gradSeq = 0;
   function personHtml(pl, uid) {
-    const col = COLORS[hash(uid) % COLORS.length];
+    const h = hash(uid);
+    const col = COLORS[h % COLORS.length];
+    const style = h % 4; // 0: Street Hoodie, 1: Cyber Hero, 2: Sports Jersey, 3: Royal Jacket
+    const gid = 'g' + (++gradSeq);
     const initial = esc((pl.n || '?').trim().charAt(0).toUpperCase());
     const img = pl.a && /^https:\/\//.test(pl.a) ? `<img src="${esc(pl.a)}" referrerpolicy="no-referrer" alt="" onerror="this.remove()">` : '';
-    return `<div class="tp-in"><div class="tp-tag">${esc(pl.n)}</div><div class="tp-head" style="--c:${col}"><b>${initial}</b>${img}</div>
-      <svg class="tp-body" viewBox="0 0 40 46"><defs><linearGradient id="g${hash(uid)}" x1="0" x2="1"><stop offset="0" stop-color="${col}"/><stop offset=".55" stop-color="${col}" stop-opacity=".85"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></linearGradient></defs>
-      <rect class="lg l1" x="9" y="30" width="9" height="15" rx="4" fill="#2B2F45"/><rect class="lg l2" x="22" y="30" width="9" height="15" rx="4" fill="#2B2F45"/>
-      <rect class="arm a1" x="3" y="6" width="7" height="20" rx="3.5" fill="${col}"/><rect class="arm a2" x="30" y="6" width="7" height="20" rx="3.5" fill="${col}"/>
-      <rect x="8" y="2" width="24" height="31" rx="9" fill="url(#g${hash(uid)})"/><ellipse cx="16" cy="9" rx="5" ry="3" fill="#fff" opacity=".35"/></svg></div>`;
+    const s = S(), isChamp = s && s.lastWinner === uid, streak = (isChamp && s.streaks && s.streaks[uid]) || 0;
+    const crown = isChamp ? `<div class="tp-crown">👑${streak > 1 ? `<i>🔥×${streak}</i>` : ''}</div>` : '';
+
+    let torso = '';
+    if (style === 0) {
+      // Streetwear Gamer Hoodie
+      torso = `<path d="M12 6 C12 2 36 2 36 6 L38 30 C38 35 34 37 24 37 C14 37 10 35 10 30 Z" fill="url(#${gid})"/>
+        <path d="M18 6 Q24 12 30 6" fill="none" stroke="rgba(255,255,255,.85)" stroke-width="2" stroke-linecap="round"/>
+        <line x1="21" y1="9" x2="21" y2="18" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>
+        <line x1="27" y1="9" x2="27" y2="18" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>
+        <path d="M15 24 H33 L31 33 H17 Z" fill="rgba(0,0,0,.22)"/>
+        <rect x="11" y="33" width="26" height="4" rx="2" fill="rgba(255,255,255,.28)"/>`;
+    } else if (style === 1) {
+      // Futuristic Cyber-Hero Suit
+      torso = `<path d="M11 6 L16 3 H32 L37 6 L38 29 C38 34 33 37 24 37 C15 37 10 34 10 29 Z" fill="#1E1B3A"/>
+        <path d="M13 7 H35 L34 26 L24 33 L14 26 Z" fill="url(#${gid})"/>
+        <polygon points="24,11 29,17 24,23 19,17" fill="#00F0FF" stroke="#fff" stroke-width="1.2"/>
+        <path d="M12 28 H36" stroke="#00F0FF" stroke-width="1.6" stroke-opacity=".8"/>`;
+    } else if (style === 2) {
+      // Sports / Football Jersey
+      torso = `<path d="M12 5 C12 2 36 2 36 5 L37 28 C37 33 33 36 24 36 C15 36 11 33 11 28 Z" fill="url(#${gid})"/>
+        <rect x="18" y="4" width="4" height="31" fill="rgba(255,255,255,.28)"/>
+        <rect x="26" y="4" width="4" height="31" fill="rgba(255,255,255,.28)"/>
+        <path d="M19 4 L24 10 L29 4" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>
+        <rect x="11" y="29" width="26" height="8" rx="3" fill="#1F2438"/>`;
+    } else {
+      // Royal Champion Jacket
+      torso = `<path d="M12 5 C12 2 36 2 36 5 L38 30 C38 35 33 37 24 37 C15 37 10 35 10 30 Z" fill="url(#${gid})"/>
+        <path d="M19 4 L24 16 L29 4" fill="#FFF7D6" opacity=".9"/>
+        <line x1="24" y1="15" x2="24" y2="36" stroke="#FFD23A" stroke-width="1.8"/>
+        <rect x="10" y="27" width="28" height="4" rx="1.5" fill="#1A1626"/>
+        <rect x="21" y="26.5" width="6" height="5" rx="1.2" fill="#FFD23A"/>`;
+    }
+
+    return `<div class="tp-in">${crown}<div class="tp-tag">${esc(pl.n)}</div><div class="tp-head" style="--c:${col}"><b>${initial}</b>${img}</div>
+      <svg class="tp-body" viewBox="0 0 48 56"><defs>
+        <linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="${col}"/>
+          <stop offset=".6" stop-color="${col}" stop-opacity=".88"/>
+          <stop offset="1" stop-color="#000" stop-opacity=".35"/>
+        </linearGradient></defs>
+        <g class="lg l1"><rect x="12" y="34" width="9.5" height="16" rx="4.5" fill="#232842"/><rect x="10.5" y="46" width="12.5" height="7" rx="3.5" fill="#fff"/><rect x="11" y="50" width="11.5" height="3" rx="1.5" fill="${col}"/></g>
+        <g class="lg l2"><rect x="26.5" y="34" width="9.5" height="16" rx="4.5" fill="#232842"/><rect x="25" y="46" width="12.5" height="7" rx="3.5" fill="#fff"/><rect x="25.5" y="50" width="11.5" height="3" rx="1.5" fill="${col}"/></g>
+        <g class="arm a1"><rect x="3" y="8" width="8" height="20" rx="4" fill="url(#${gid})"/><circle cx="7" cy="28" r="4.2" fill="#FFE0BD"/></g>
+        <g class="arm a2"><rect x="37" y="8" width="8" height="20" rx="4" fill="url(#${gid})"/><circle cx="41" cy="28" r="4.2" fill="#FFE0BD"/></g>
+        ${torso}
+        <ellipse cx="18" cy="11" rx="5" ry="2.4" fill="#fff" opacity=".28"/>
+      </svg></div>`;
   }
   const els = {};          // uid -> element
-  function clearStage() { Object.keys(els).forEach(u => { els[u].remove(); delete els[u]; }); }
+  function clearStage() { clearTimers(); Object.keys(els).forEach(u => { clearTimeout(els[u]._t); clearTimeout(els[u]._t0); els[u].remove(); delete els[u]; }); }
   // floor coordinates: x ∈ [0,1] across the 3 floors (0 = left edge of «لا», 1 = right edge of «نعم»), y ∈ [0,1] back→front
   const ZONES = { no: [0.015, 0.265], mid: [0.315, 0.685], yes: [0.735, 0.985] };   // the middle floor is the widest: everybody starts there
   /* ---- places: scattered over the WHOLE panel, without any overlap ----
@@ -522,11 +657,11 @@
     ['mid', wrong].forEach(z => $('tf_' + z).classList.add('open'));
     out.forEach(u => {
       const el = els[u]; if (!el) return;
-      clearTimeout(el._t); el.classList.remove('walk');
-      setTimeout(() => { el.style.transitionDuration = ''; el.style.setProperty('--rz', (Math.random() < 0.5 ? -1 : 1) * (20 + Math.random() * 25) + 'deg'); el.classList.add('fall'); }, 220 + Math.random() * 260);
-      setTimeout(() => { el.remove(); delete els[u]; }, 2000);
+      clearTimeout(el._t); clearTimeout(el._t0); el.classList.remove('walk');
+      later(() => { el.style.transitionDuration = ''; el.style.setProperty('--rz', (Math.random() < 0.5 ? -1 : 1) * (20 + Math.random() * 25) + 'deg'); el.classList.add('fall'); }, 220 + Math.random() * 260);
+      later(() => { if (els[u] === el) { el.remove(); delete els[u]; } }, 2000);
     });
-    setTimeout(() => ['mid', wrong].forEach(z => $('tf_' + z).classList.remove('open')), 2600);
+    later(closeDoors, 2600);
   }
 
   /* ---------------- render ---------------- */
@@ -537,7 +672,8 @@
     hud.style.setProperty('--free', free + 'vh');
     hud.style.setProperty('--top', top + 'vh');
     hud.classList.toggle('tight', free + top >= 50);
-    hud.classList.toggle('th-neon', (cfg().tfTheme || 'neon') === 'neon');   // look of the game: Cyberpunk Neon / classic
+    const th = cfg().tfTheme || 'neon';
+    ['neon', 'stadium', 'volcano', 'royal', 'ice'].forEach(t => hud.classList.toggle('th-' + t, th === t));
     const g = $('qzGuides'); if (g) g.classList.toggle('on', !!cfg().showGuides);
   }
   function render() {
@@ -555,40 +691,62 @@
       cam.dataset.shot = shot;
     }
     hud.classList.toggle('paused', paused);
+    const isFinal = !!(st && st.qNo > 1 && alive().length <= num(cfg().finalAt, 10) && ['question', 'collect', 'fall', 'gap'].includes(phase));
+    hud.classList.toggle('final-stage', isFinal);
     const card = $('tfCard'), big = $('tfBig');
     if (!(phase === 'podium' && $('tfPod'))) { big.className = 'tf-big'; big.innerHTML = ''; }
     if (phase === 'lobby') renderLobby();
     else if (phase === 'ready') card.innerHTML = `<div class="tf-lobby"><b>استعدّوا… 🔥</b></div>`;
     else if (st && st.q && (phase === 'question' || phase === 'collect' || phase === 'fall')) {
-      // while playing: only the question (and its time) — no other text
       const q = st.q;
       if (!$('tfQt') || $('tfQt').dataset.id !== q.id + st.qNo) {
         card.innerHTML = `<div class="tf-q"><span class="tf-no">${st.qNo}</span><div class="tf-qt" id="tfQt">${q.flag ? `<img class="tf-flag" src="flags/${q.flag}.svg" alt="">` : ''}<b>${esc(q.text)}</b></div>
-          <span class="tf-timer" id="tfTimer"><i></i><em id="tfSec">${left()}</em></span></div>`;
+          <span class="tf-timer" id="tfTimer"><i></i><em id="tfSec">${left()}</em></span></div><div class="tf-fix" id="tfFix"></div>`;
         $('tfQt').dataset.id = q.id + st.qNo;
       }
       card.firstChild.classList.toggle('done', phase === 'fall');
+      const fixEl = $('tfFix');
+      if (fixEl) {
+        if (phase === 'fall') {
+          const ansTxt = q.truth ? '✓ الإجابة الصحيحة: نعم' : '✗ الإجابة الصحيحة: لا';
+          fixEl.className = 'tf-fix on ' + (q.truth ? 'yes' : 'no');
+          fixEl.innerHTML = `<b>${ansTxt}</b>${q.fix ? `<small>${esc(q.fix)}</small>` : ''}`;
+        } else {
+          fixEl.className = 'tf-fix'; fixEl.innerHTML = '';
+        }
+      }
       renderTimer();
     } else if (phase === 'gap') {
       const all = Object.keys(st.players).length;
       card.innerHTML = `<div class="tf-lobby tf-gap"><b>بقي ${players(alive().length)} من أصل ${all}</b><small>هيا ننتقل إلى السؤال الموالي… اقرؤوا السؤال جيداً 👀</small></div>`;
     } else if (phase === 'winner') {
       const pl = st.players[st.winner];
-      card.innerHTML = `<div class="tf-lobby final"><b>👑 بطل الجولة</b></div>`;
-      big.className = 'tf-big on win';
-      big.innerHTML = `<div class="tf-win"><div class="tf-crown">👑</div><div class="tf-dancer">${personHtml(pl, st.winner)}</div><div class="tf-wphoto mini">${personHead(pl, st.winner)}</div><div class="tf-wname">${esc(pl.n)}</div><div class="tf-confetti">${'<i></i>'.repeat(18)}</div></div>`;
+      const streakTxt = (st.winStreak || 0) > 1 ? ` · 🔥 ${st.winStreak} انتصارات متتالية` : '';
+      card.innerHTML = `<div class="tf-lobby tf-champ-banner"><b>👑 بطل الجولة: ${esc(pl.n)}</b><small>صمد حتى النهاية${streakTxt} 🎉</small></div>`;
+      // Transparent stadium celebration layer (spotlights + confetti) — the champion dances INSIDE the arena!
+      big.className = 'tf-big on arena-win';
+      big.innerHTML = `<div class="arena-spot s1"></div><div class="arena-spot s2"></div><div class="tf-confetti arena-conf">${'<i></i>'.repeat(26)}</div>`;
     } else if (phase === 'podium') {
-      // built once; every place appears in its turn (CSS delays), same timing as the applause in podium()
+      // built once; sleek fluid ranking with crisp photos & names
       if (!$('tfPod')) {
         const r = st.ranking || [], P = u => st.players[u];
-        const medal = ['👑', '🥈', '🥉', '4'];
-        card.innerHTML = `<div class="tf-lobby final"><b>🏆 أبطال الجولة</b></div>`;
-        big.className = 'tf-big on pod';
-        const col = (u, i) => !u ? '' : `<div class="pd p${i + 1}" style="--dl:${POD_STEP[i]}ms"><div class="pd-who">${i === 0 ? '<i class="pd-crown">👑</i>' : `<i class="pd-medal">${i === 1 ? '🥈' : '🥉'}</i>`}${personHead(P(u), u)}<span>${esc(P(u).n)}</span><em>${i === 0 ? 'البطل' : i === 1 ? 'الوصيف' : 'المركز الثالث'}</em></div><div class="pd-step"><b>${i + 1}</b></div><div class="pd-clap">👏</div></div>`;
-        big.innerHTML = `<div class="tf-pod" id="tfPod"><div class="pd-stage">${col(r[1], 1)}${col(r[0], 0)}${col(r[2], 2)}</div>`
-          + (r[3] ? `<div class="pd p4 pd-four" style="--dl:${POD_STEP[3]}ms"><b class="pd-n">4</b>${personHead(P(r[3]), r[3])}<span>${esc(P(r[3]).n)}</span><em>✓ ${P(r[3]).rights || 0}</em><div class="pd-clap">👏</div></div>` : '') + `</div>`
-          + (r.length > 4 ? `<ol class="tf-top" start="5">${r.slice(4, 10).map((u, i) => `<li style="--dl:${TOP_FROM + i * TOP_STEP}ms"><b class="pd-n">${i + 5}</b>${personHead(P(u), u)}<span>${esc(P(u).n)}</span><em>✓ ${P(u).rights || 0}</em></li>`).join('')}</ol>` : '');
-      } else { big.className = 'tf-big on pod keep'; return void renderCounts(); }
+        card.innerHTML = `<div class="tf-lobby final"><b>🏆 الترتيب النهائي للجولة</b></div>`;
+        big.className = 'tf-big on pod pod-sleek';
+        const titles = ['البطل', 'الوصيف', 'الثالث'];
+        const icons = ['👑', '🥈', '🥉'];
+        const col = (u, i) => !u ? '<div class="pd-empty"></div>' : `<div class="pd p${i + 1}" style="--dl:${POD_STEP[i]}ms">
+          <div class="pd-badge">${icons[i]}</div>
+          <div class="pd-av">${personHead(P(u), u)}</div>
+          <div class="pd-name">${esc(P(u).n)}</div>
+          <div class="pd-role">${titles[i]} · ✓ ${P(u).rights || 0}</div>
+          <div class="pd-step"><b>${i + 1}</b></div>
+        </div>`;
+        big.innerHTML = `<div class="tf-pod sleek" id="tfPod">
+          <div class="pd-stage">${col(r[1], 1)}${col(r[0], 0)}${col(r[2], 2)}</div>`
+          + (r[3] ? `<div class="pd-four sleek-four" style="--dl:${POD_STEP[3]}ms"><b class="pd-n">4</b>${personHead(P(r[3]), r[3])}<span class="pd-fn">${esc(P(r[3]).n)}</span><em class="pd-sc">✓ ${P(r[3]).rights || 0}</em></div>` : '')
+          + (r.length > 4 ? `<ol class="tf-top sleek-top" start="5">${r.slice(4, 10).map((u, i) => `<li style="--dl:${TOP_FROM + i * TOP_STEP}ms"><b class="pd-n">${i + 5}</b>${personHead(P(u), u)}<span class="pd-fn">${esc(P(u).n)}</span><em class="pd-sc">✓ ${P(u).rights || 0}</em></li>`).join('')}</ol>` : '')
+          + `</div>`;
+      } else { big.className = 'tf-big on pod pod-sleek keep'; return void renderCounts(); }
     } else if (phase === 'nowinner') {
       card.innerHTML = `<div class="tf-lobby"><b>سقط الجميع! 😅</b><small>لا يوجد فائز هذه المرة · جولة جديدة بعد قليل</small></div>`;
     } else if (phase === 'idle') card.innerHTML = '';
@@ -641,7 +799,8 @@
     b.innerHTML = phase === 'lobby'
       ? `<span class="tb mid">🎮 ${players(Object.keys(st.players).length)}</span>`
       : `<span class="tb no">لا ✗ ${no}</span><span class="tb mid">؟ ${al.length - yes - no}</span><span class="tb yes">نعم ✓ ${yes}</span>`
-        + `<span class="tb left">باقٍ ${al.length}</span>`;
+        + `<span class="tb left">باقٍ ${al.length}</span>`
+        + (st.qNo > 1 && al.length <= num(cfg().finalAt, 10) ? `<span class="tb final-b">🔥 النهائي — لا عودة!</span>` : '');
   }
 
   /* ---------------- gift cards ---------------- */
@@ -682,7 +841,9 @@
     if (phase === 'idle' || cfg().music === false) { M.stop(); return; }
     M.setVolume(num(cfg().musicVol, 0.5));
     M.rotateEvery(cfg().musicRotate || 15);
-    M.setSong(cfg().musicSong || 'arena');
+    const isFinal = !!(st && st.qNo > 1 && alive().length <= num(cfg().finalAt, 10) && ['question', 'collect', 'fall', 'gap'].includes(phase));
+    const chosen = cfg().musicSong || 'arena';
+    M.setSong(isFinal && chosen === 'auto' ? 'quizshow' : chosen);
     M.setEnabled(true);
     const m = paused ? 'chill' : phase === 'lobby' || phase === 'nowinner' ? 'calm' : phase === 'question' ? (left() <= 5 ? 'hot' : 'play') : phase === 'winner' ? 'calm' : 'roll';
     M.start(m); M.mode(m);

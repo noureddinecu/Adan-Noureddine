@@ -1,18 +1,14 @@
 /* ==========================================================================
- *  صح أم خطأ — إعدادات الحاسوب (OBS)
- *  افتح هذا الملف بـ Notepad (Bloc-notes)، بدّل اللي بين " " ثم Fichier → Enregistrer.
- *  من بعد فـ OBS: كليك يمين على المصدر → Actualiser.
+ *  صح أم خطأ — إعدادات الحاسوب (OBS + TikTok LIVE)
+ *  حل هاد الملف بـ Bloc-notes، عمّر الخانات اللي بين " " ثم Fichier ← Enregistrer.
+ *  من بعد فـ OBS: كليك يمين على مصدر اللعبة ← Actualiser.
  * ========================================================================== */
 window.PC_CONFIG = {
-  autostart: true,                                   // اللعبة كتبدا وكتتربط بوحدها
+  autostart: true,      // اللعبة كتبدا وكتتربط بـ TikTok بوحدها
 
-  source: "youtube",                                 // "youtube" ولا "relay" (TikTok)
+  source: "relay",      // TikTok LIVE عبر السيرفر ديالك
 
-  relayUrl: "https://adan-noureddine.onrender.com",  // السيرفر ديالك فـ Render
-
-  token: "PUT_TOKEN_HERE",                           // ← حط هنا ACCESS_TOKEN ديال Render
-
-  ytLink: "@your_channel",                          // ← القناة ديالك فـ YouTube (ولا رابط اللايف)
-
-  user: ""                                           // حساب TikTok (غير إلا source: "relay")
+  relayUrl: "",         // ← رابط السيرفر ديال Render
+  token: "",            // ← الرمز السري ACCESS_TOKEN
+  user: ""              // ← حساب TikTok ديالك، مثلاً "@username"
 };

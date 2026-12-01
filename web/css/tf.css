@@ -434,7 +434,8 @@ body.tf-app .modal .cp-note, body.tf-app .modal li { color: #CFC3F5; }
 #quizHud.tf .tf-paused { z-index: 20; }   /* the break card is always on top (even over the podium) */
 
 /* 3.9 the podium: an olympic stage (2 · 1 · 3), the 4th on a wide bar, then 5–10 sliding in one by one */
-#quizHud.tf[data-phase="podium"] .tp, #quizHud.tf[data-phase="winner"] .tp { opacity: 0; transition: opacity .5s; }
+#quizHud.tf[data-phase="podium"] .tp:not(.champ-dance) { opacity: 0; transition: opacity .5s; }
+#quizHud.tf[data-phase="winner"] .tp { opacity: 1 !important; }
 .tf-big.pod { left: 3%; right: 3%; }
 .tf-pod { display: block; direction: ltr; }
 .pd-stage { display: flex; justify-content: center; align-items: flex-end; gap: 0.35em; }
@@ -652,3 +653,522 @@ body.tf-app #control .cp-group.open .cp-chev { transform: rotate(180deg); paddin
 .th-neon .tf-joins li { background: rgba(14, 8, 40, .95) !important; color: #E9FDFF !important; box-shadow: 0 0 0 0.06em rgba(0, 240, 255, .6) !important; }
 .th-neon .tf-joins li:first-child { box-shadow: 0 0 0 0.1em #FF4FD8, 0 0 0.5em rgba(255, 79, 216, .7) !important; }
 .th-neon .tf-joins b { color: #FF9AD5; text-shadow: 0 0 0.4em #FF2D6F; }
+
+
+/* =========================================================================
+ * v3.18.0 Visuals: Quick Correction, Champion Crown, Revive Aura,
+ * Final Stage Atmosphere + Modern Dark Neon Control Panel
+ * ========================================================================= */
+/* Quick correction banner shown during fall */
+.tf-fix { display: none; margin-top: 0.45em; padding: 0.42em 0.85em; border-radius: 14px; text-align: center; line-height: 1.35; }
+.tf-fix.on { display: block; animation: fixPop .32s cubic-bezier(.2, 1.3, .4, 1); }
+.tf-fix.yes { background: rgba(22, 163, 74, .92); color: #fff; box-shadow: 0 0 0 2px #4ADE80, 0 6px 18px rgba(34, 197, 94, .45); }
+.tf-fix.no { background: rgba(220, 38, 38, .92); color: #fff; box-shadow: 0 0 0 2px #FB7185, 0 6px 18px rgba(239, 68, 68, .45); }
+.tf-fix b { display: block; font-size: 0.92em; font-weight: 900; }
+.tf-fix small { display: block; font-size: 0.78em; opacity: .95; margin-top: 0.12em; font-weight: 700; }
+@keyframes fixPop { from { opacity: 0; transform: translateY(-6px) scale(.94); } to { opacity: 1; transform: none; } }
+
+/* Previous round champion crown + win streak */
+.tp-crown {
+  position: absolute; bottom: calc(100% + 1.05em); left: 50%; transform: translateX(-50%);
+  font-size: 0.85em; line-height: 1; white-space: nowrap; pointer-events: none; z-index: 4;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, .6); animation: crownBob 1.6s ease-in-out infinite;
+}
+.tp-crown i {
+  font-style: normal; font-size: 0.68em; font-weight: 900; color: #FFE066;
+  background: rgba(15, 8, 32, .88); padding: 0.08em 0.35em; border-radius: 999px;
+  margin-inline-start: 0.18em; border: 1px solid #FFB020; vertical-align: middle;
+}
+@keyframes crownBob { 0%, 100% { transform: translateX(-50%) translateY(0); } 50% { transform: translateX(-50%) translateY(-4px); } }
+
+/* Gift revive golden/neon entrance aura */
+.tp.revived .tp-in {
+  filter: drop-shadow(0 0 10px #FFD23A) drop-shadow(0 0 18px #FF4FD8);
+  animation: revGlow .65s ease-in-out infinite alternate;
+}
+@keyframes revGlow { from { transform: scale(1); } to { transform: scale(1.12); } }
+
+/* Final stage dramatic arena atmosphere & badge */
+#quizHud.final-stage .tf-room::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(circle at 50% 35%, rgba(255, 45, 111, .22), rgba(140, 20, 80, .34) 75%);
+  animation: finalGlow 2s ease-in-out infinite alternate;
+}
+@keyframes finalGlow { from { opacity: .65; } to { opacity: 1; } }
+.tb.final-b {
+  background: linear-gradient(90deg, #DC2626, #FF2D6F) !important; color: #fff !important;
+  box-shadow: 0 0 0.7em rgba(255, 45, 111, .85) !important; animation: finalBadge 1.1s ease-in-out infinite alternate;
+}
+@keyframes finalBadge { from { transform: scale(1); } to { transform: scale(1.06); } }
+
+/* =========================================================================
+ * Modern Dark Neon Control Panel (#control.cp-modern)
+ * ========================================================================= */
+#control.cp-modern {
+  background: linear-gradient(180deg, #0D0B1E 0%, #14102C 55%, #0B0918 100%) !important;
+  color: #F2F4FF;
+  display: none; flex-direction: column; padding: 0 !important;
+  font-family: Cairo, sans-serif;
+}
+#control.cp-modern.active { display: flex !important; }
+
+.cp-topbar {
+  display: flex; align-items: center; gap: 10px;
+  padding: calc(env(safe-area-inset-top, 10px) + 10px) 14px 10px;
+  background: rgba(16, 12, 38, .92);
+  border-bottom: 1px solid rgba(0, 240, 255, .18);
+  backdrop-filter: blur(10px); flex-shrink: 0;
+}
+.cp-backbtn {
+  width: 40px; height: 40px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, .14);
+  background: rgba(255, 255, 255, .07); display: grid; place-items: center; cursor: pointer; flex-shrink: 0;
+}
+.cp-backbtn svg { width: 20px; height: 20px; stroke: #F2F4FF !important; }
+.cp-titlewrap { flex: 1; min-width: 0; }
+.cp-titlewrap h2 { margin: 0; font-size: 1.08rem; font-weight: 900; color: #fff; line-height: 1.2; }
+.cp-submsg { display: block; font-size: 0.74rem; color: #9EA4C8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+
+#control.cp-modern .cp-pill {
+  padding: 5px 11px; border-radius: 999px; font-size: 0.74rem; font-weight: 900;
+  background: rgba(255, 255, 255, .1); color: #CBD2F0; border: 1px solid rgba(255, 255, 255, .15); flex-shrink: 0;
+}
+#control.cp-modern .cp-pill.ok { background: rgba(34, 197, 94, .2); color: #6BFFB0; border-color: rgba(74, 222, 128, .55); box-shadow: 0 0 12px rgba(34, 197, 94, .25); }
+#control.cp-modern .cp-pill.mid { background: rgba(245, 158, 11, .2); color: #FFD166; border-color: rgba(251, 191, 36, .55); }
+#control.cp-modern .cp-pill.bad { background: rgba(239, 68, 68, .2); color: #FF7B93; border-color: rgba(248, 113, 113, .55); }
+
+/* Tabs */
+.cp-tabs {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+  padding: 8px 12px; background: rgba(11, 9, 26, .85);
+  border-bottom: 1px solid rgba(255, 255, 255, .07); flex-shrink: 0;
+}
+.cp-tab {
+  border: 1px solid rgba(255, 255, 255, .08); background: rgba(255, 255, 255, .04);
+  color: #9FA6CC; border-radius: 12px; padding: 8px 4px;
+  font-family: inherit; font-size: 0.78rem; font-weight: 800; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; gap: 5px; transition: .18s;
+}
+.cp-tab i { font-style: normal; font-size: 1rem; }
+.cp-tab.active {
+  background: linear-gradient(135deg, rgba(0, 240, 255, .22), rgba(180, 76, 255, .28));
+  border-color: rgba(0, 240, 255, .6); color: #fff;
+  box-shadow: 0 0 14px rgba(0, 240, 255, .18);
+}
+
+/* Scrollable body */
+.cp-scroll {
+  flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch;
+  padding: 12px 12px calc(env(safe-area-inset-bottom, 12px) + 24px);
+}
+.cp-pane { display: none; flex-direction: column; gap: 12px; }
+.cp-pane.active { display: flex; }
+
+/* Glass cards */
+.cp-box {
+  background: rgba(24, 20, 52, .78);
+  border: 1px solid rgba(255, 255, 255, .1);
+  border-radius: 18px; padding: 14px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .28);
+  display: flex; flex-direction: column; gap: 10px;
+}
+.cp-box.hero {
+  background: linear-gradient(160deg, rgba(35, 24, 78, .9), rgba(20, 16, 46, .88));
+  border-color: rgba(180, 76, 255, .32);
+}
+.cp-sec-h {
+  margin: 0 0 2px; font-size: 0.92rem; font-weight: 900; color: #7EEFFF;
+  letter-spacing: 0.01em; display: flex; align-items: center; gap: 6px;
+}
+
+/* Buttons */
+.cp-cta {
+  width: 100%; border: none; border-radius: 14px; padding: 14px 16px;
+  background: linear-gradient(135deg, #FF2D6F 0%, #B44CFF 100%);
+  color: #fff; font-family: inherit; font-size: 1rem; font-weight: 900;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  box-shadow: 0 6px 20px rgba(255, 45, 111, .38); cursor: pointer;
+}
+.cp-cta:active { transform: scale(.98); }
+
+.cp-btn {
+  width: 100%; border: 1px solid rgba(255, 255, 255, .14); border-radius: 12px;
+  padding: 11px 10px; background: rgba(255, 255, 255, .07); color: #F2F4FF;
+  font-family: inherit; font-size: 0.86rem; font-weight: 800; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+}
+.cp-btn:active { background: rgba(255, 255, 255, .14); transform: scale(.98); }
+.cp-btn.accent { background: rgba(0, 240, 255, .15); border-color: rgba(0, 240, 255, .45); color: #A6F8FF; }
+.cp-btn.danger { background: rgba(239, 68, 68, .18); border-color: rgba(248, 113, 113, .45); color: #FF94A8; }
+.cp-btn.off { opacity: .55; }
+
+#control.cp-modern .cp-row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+#control.cp-modern .cp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.cp-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.cp-3col { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+
+/* Form fields */
+#control.cp-modern .cp-form label {
+  display: flex; flex-direction: column; gap: 5px; margin: 0;
+  font-size: 0.8rem; font-weight: 700; color: #C5CBE8;
+}
+#control.cp-modern .cp-form input,
+#control.cp-modern .cp-form select {
+  width: 100%; box-sizing: border-box;
+  background: rgba(10, 8, 24, .88); color: #fff;
+  border: 1px solid rgba(255, 255, 255, .16); border-radius: 11px;
+  padding: 10px 11px; font-family: inherit; font-size: 0.88rem; font-weight: 700;
+  outline: none;
+}
+#control.cp-modern .cp-form input:focus,
+#control.cp-modern .cp-form select:focus {
+  border-color: #00F0FF; box-shadow: 0 0 0 2px rgba(0, 240, 255, .2);
+}
+#control.cp-modern .cp-form select option { background: #14102C; color: #fff; }
+.cp-hint { font-size: 0.72rem; color: #7EEFFF; font-weight: 700; }
+
+/* Switches */
+#control.cp-modern .cp-sw {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 6px 2px; border-top: 1px solid rgba(255, 255, 255, .06);
+}
+#control.cp-modern .cp-sw:first-of-type { border-top: none; }
+#control.cp-modern .cp-sw span { font-size: 0.84rem; font-weight: 700; color: #E8ECFF; }
+#control.cp-modern .cp-sw .switch { flex-direction: row; width: auto; }
+
+.cp-tip { margin: 2px 0 0; font-size: 0.75rem; color: #9DA4C8; line-height: 1.5; }
+
+/* Stats & Recent comments */
+#control.cp-modern .cp-stats {
+  display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;
+}
+#control.cp-modern .cp-stats > div {
+  background: rgba(10, 8, 24, .7); border: 1px solid rgba(255, 255, 255, .08);
+  border-radius: 12px; padding: 9px 10px;
+}
+#control.cp-modern .cp-stats small { display: block; font-size: 0.72rem; color: #9BA2C7; }
+#control.cp-modern .cp-stats b { display: block; font-size: 0.96rem; color: #fff; margin-top: 2px; }
+#control.cp-modern .cp-stats p.muted { grid-column: 1 / -1; margin: 4px 0; color: #9BA2C7; font-size: 0.84rem; text-align: center; }
+
+#control.cp-modern .cp-recent {
+  list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px;
+}
+#control.cp-modern .cp-recent li {
+  background: rgba(10, 8, 24, .7); border: 1px solid rgba(255, 255, 255, .07);
+  border-radius: 10px; padding: 7px 10px; font-size: 0.78rem; color: #D7DDF5;
+  display: flex; flex-wrap: wrap; gap: 4px; align-items: center;
+}
+#control.cp-modern .cp-recent li.ok { border-color: rgba(74, 222, 128, .35); background: rgba(22, 163, 74, .12); }
+#control.cp-modern .cp-recent li b { color: #fff; }
+#control.cp-modern .cp-recent li em { margin-inline-start: auto; font-style: normal; font-size: 0.72rem; color: #7EEFFF; font-weight: 800; }
+#control.cp-modern .cp-recent li.muted { color: #9BA2C7; justify-content: center; background: transparent; border-style: dashed; }
+
+
+/* =========================================================================
+ * v3.19.0:
+ *  1. In-Arena Stadium Champion Celebration (no duplicate crown)
+ *  2. Large Clear Green ON/OFF Switches in Settings
+ *  3. 4 New Floor Themes: Stadium, Volcano, Royal Gold, Frozen Ice
+ *  4. Sleek, Fluid, Crystal-Clear End-of-Round Podium
+ * ========================================================================= */
+
+/* ---- 1. IN-ARENA STADIUM CELEBRATION ---- */
+.tf-cam[data-shot="win"] { transform: translateY(1%) scale(1.24) !important; transition: transform 1.1s cubic-bezier(.22, 1, .36, 1) !important; }
+
+.tf-champ-banner {
+  background: linear-gradient(135deg, rgba(255, 210, 58, .96), rgba(245, 158, 11, .96)) !important;
+  color: #2B1800 !important;
+  box-shadow: 0 0 0 2.5px #FFF3B0, 0 0 26px rgba(255, 210, 58, .8) !important;
+}
+.tf-champ-banner b { color: #2B1800 !important; text-shadow: none !important; font-size: 1.12em; }
+.tf-champ-banner small { color: #5C3400 !important; font-weight: 800; }
+
+.tf-big.arena-win {
+  background: transparent !important; backdrop-filter: none !important;
+  pointer-events: none !important; overflow: hidden;
+}
+.arena-spot {
+  position: absolute; top: -12%; width: 52%; height: 115%; pointer-events: none;
+  background: conic-gradient(from 170deg at 50% 0%, transparent 0deg, rgba(255, 232, 128, .28) 12deg, rgba(255, 255, 255, .14) 22deg, transparent 34deg);
+  filter: blur(4px); transform-origin: 50% 0%;
+}
+.arena-spot.s1 { left: 4%; animation: spotSwing1 2.4s ease-in-out infinite alternate; }
+.arena-spot.s2 { right: 4%; animation: spotSwing2 2.4s ease-in-out infinite alternate; }
+@keyframes spotSwing1 { from { transform: rotate(-18deg); } to { transform: rotate(16deg); } }
+@keyframes spotSwing2 { from { transform: rotate(18deg); } to { transform: rotate(-16deg); } }
+
+.tp.champ-dance { z-index: 250 !important; }
+.tp.champ-dance::before {
+  content: ''; position: absolute; left: 50%; bottom: -0.25em; width: 3.4em; height: 1.2em;
+  transform: translateX(-50%); border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 226, 102, .85) 0%, rgba(255, 180, 32, .35) 55%, transparent 75%);
+  animation: champRing .6s ease-in-out infinite alternate;
+}
+.tp.champ-dance .tp-in {
+  filter: drop-shadow(0 0 12px rgba(255, 215, 64, .95));
+  animation: stadiumJump .68s cubic-bezier(.3, .9, .4, 1) infinite !important;
+}
+.tp.champ-dance .arm.a1 { transform-box: fill-box; transform-origin: 50% 15%; animation: armCheerL .34s ease-in-out infinite alternate !important; }
+.tp.champ-dance .arm.a2 { transform-box: fill-box; transform-origin: 50% 15%; animation: armCheerR .34s ease-in-out infinite alternate !important; }
+.tp.champ-dance .lg.l1 { animation: tpLeg .34s ease-in-out infinite !important; }
+.tp.champ-dance .lg.l2 { animation: tpLeg .34s ease-in-out infinite reverse !important; }
+.tp-crown.win-c { font-size: 1.05em; bottom: calc(100% + 0.9em); }
+
+@keyframes champRing { from { transform: translateX(-50%) scale(.9); opacity: .75; } to { transform: translateX(-50%) scale(1.25); opacity: 1; } }
+@keyframes stadiumJump {
+  0%, 100% { transform: translateY(0) scale(1, 1) rotate(-4deg); }
+  25% { transform: translateY(-0.95em) scale(1.04, 1.06) rotate(4deg); }
+  50% { transform: translateY(0) scale(1.05, .94) rotate(0deg); }
+  75% { transform: translateY(-0.75em) scale(1.03, 1.05) rotate(-5deg); }
+}
+@keyframes armCheerL { from { transform: rotate(120deg); } to { transform: rotate(165deg); } }
+@keyframes armCheerR { from { transform: rotate(-120deg); } to { transform: rotate(-165deg); } }
+
+/* ---- 2. LARGE, CLEAR GREEN ON/OFF SWITCHES IN SETTINGS ---- */
+#control.cp-modern .cp-sw {
+  padding: 10px 4px;
+}
+#control.cp-modern .cp-sw .switch {
+  position: relative !important;
+  display: inline-block !important;
+  width: 62px !important;
+  height: 34px !important;
+  min-width: 62px !important;
+  flex: 0 0 62px !important;
+  cursor: pointer;
+}
+#control.cp-modern .cp-sw .switch input {
+  opacity: 0; width: 0; height: 0; position: absolute;
+}
+#control.cp-modern .cp-sw .switch i {
+  position: absolute; inset: 0;
+  background: #2C2846 !important;
+  border: 2px solid rgba(255, 255, 255, .24) !important;
+  border-radius: 999px !important;
+  transition: background .22s ease, border-color .22s ease, box-shadow .22s ease !important;
+}
+#control.cp-modern .cp-sw .switch i::after {
+  content: '' !important;
+  position: absolute !important;
+  top: 3px !important; right: 3px !important;
+  width: 24px !important; height: 24px !important;
+  border-radius: 50% !important;
+  background: #E2E6F8 !important;
+  border: none !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .45) !important;
+  transition: transform .22s cubic-bezier(.3, 1.3, .4, 1), background .22s ease !important;
+}
+#control.cp-modern .cp-sw .switch input:checked + i {
+  background: linear-gradient(135deg, #22C55E 0%, #16A34A 100%) !important;
+  border-color: #6BFFB0 !important;
+  box-shadow: 0 0 14px rgba(34, 197, 94, .65) !important;
+}
+#control.cp-modern .cp-sw .switch input:checked + i::after {
+  background: #FFFFFF !important;
+  transform: translateX(-28px) !important;
+}
+
+/* ---- 3. FOUR NEW FLOOR THEMES (IN ADDITION TO NEON & CLASSIC) ---- */
+
+/* 3A. STADIUM (ملعب الأبطال) */
+#quizHud.tf.th-stadium { background: radial-gradient(120% 75% at 50% 25%, #0D3B26 0%, #061D13 60%, #030F0A 100%); }
+.th-stadium .tf-room {
+  background:
+    radial-gradient(50% 35% at 20% 8%, rgba(255, 255, 230, .38), transparent 65%),
+    radial-gradient(50% 35% at 80% 8%, rgba(255, 255, 230, .38), transparent 65%),
+    linear-gradient(180deg, #071A2F 0%, #0B2D3E 42%, #0A3A24 72%, #062115 100%) !important;
+  box-shadow: inset 0 0 0 0.12em rgba(255, 255, 255, .35), 0 0 1.4em rgba(34, 197, 94, .35) !important;
+}
+.th-stadium .tf-tile.no { --st-a: #B91C1C; --st-b: #991B1B; --st-rim: #FCA5A5; }
+.th-stadium .tf-tile.mid { --st-a: #15803D; --st-b: #166534; --st-rim: #FFFFFF; }
+.th-stadium .tf-tile.yes { --st-a: #16A34A; --st-b: #15803D; --st-rim: #86EFAC; }
+.th-stadium .tf-tile::after { border: 0.18em solid var(--st-rim) !important; box-shadow: 0 0 0.8em rgba(255, 255, 255, .4), inset 0 0 0.6em rgba(255, 255, 255, .2) !important; }
+.th-stadium .tf-door .h {
+  background:
+    repeating-linear-gradient(180deg, var(--st-a) 0 1.5em, var(--st-b) 1.5em 3em) !important;
+}
+.th-stadium .tf-tile.mid .tf-door .h {
+  background:
+    linear-gradient(90deg, transparent 48%, rgba(255, 255, 255, .45) 48% 52%, transparent 52%),
+    repeating-linear-gradient(180deg, #168A41 0 1.5em, #127135 1.5em 3em) !important;
+}
+.th-stadium .tf-tile .lab { color: #fff !important; text-shadow: 0 0.08em 0.25em rgba(0, 0, 0, .75) !important; }
+.th-stadium .tf-pit .bot { background: #03110B !important; }
+
+/* 3B. VOLCANO (حمم البركان) */
+#quizHud.tf.th-volcano { background: radial-gradient(120% 75% at 50% 35%, #4A1008 0%, #1C0604 60%, #0B0202 100%); }
+.th-volcano .tf-room {
+  background:
+    radial-gradient(60% 45% at 50% 90%, rgba(255, 90, 20, .48), transparent 70%),
+    radial-gradient(45% 35% at 20% 25%, rgba(255, 160, 40, .25), transparent 65%),
+    linear-gradient(180deg, #160504 0%, #2D0B07 52%, #4A1408 100%) !important;
+  box-shadow: inset 0 0 0 0.12em rgba(255, 110, 30, .6), 0 0 1.6em rgba(255, 80, 20, .4) !important;
+}
+.th-volcano .tf-tile.no { --vl: #FF3B30; }
+.th-volcano .tf-tile.mid { --vl: #FF8C1A; }
+.th-volcano .tf-tile.yes { --vl: #34D399; }
+.th-volcano .tf-tile::after { border: 0.2em solid var(--vl) !important; box-shadow: 0 0 0.9em var(--vl), inset 0 0 0.8em var(--vl) !important; }
+.th-volcano .tf-door .h {
+  background:
+    repeating-linear-gradient(135deg, rgba(255, 120, 30, .18) 0 2px, transparent 2px 1.2em),
+    repeating-linear-gradient(45deg, rgba(255, 60, 20, .14) 0 2px, transparent 2px 1.6em),
+    linear-gradient(180deg, #2C1814 0%, #1A0D0B 100%) !important;
+}
+.th-volcano .tf-tile .lab { color: #FFF3D6 !important; text-shadow: 0 0 0.45em var(--vl), 0 2px 4px #000 !important; }
+.th-volcano .tf-pit .bot { background: radial-gradient(circle, #FF9E1B 0%, #FF3B00 45%, #3B0700 100%) !important; }
+
+/* 3C. ROYAL GOLD (القصر الذهبي) */
+#quizHud.tf.th-royal { background: radial-gradient(120% 75% at 50% 28%, #2B2110 0%, #110D08 60%, #070503 100%); }
+.th-royal .tf-room {
+  background:
+    radial-gradient(55% 40% at 50% 12%, rgba(255, 215, 95, .3), transparent 70%),
+    linear-gradient(180deg, #0E0B07 0%, #1F180D 50%, #120E08 100%) !important;
+  box-shadow: inset 0 0 0 0.14em rgba(255, 210, 90, .65), 0 0 1.6em rgba(255, 195, 50, .32) !important;
+}
+.th-royal .tf-tile.no { --ry: #E11D48; --ry-bg: #260B14; }
+.th-royal .tf-tile.mid { --ry: #F5C542; --ry-bg: #1B1710; }
+.th-royal .tf-tile.yes { --ry: #10B981; --ry-bg: #0A221A; }
+.th-royal .tf-tile::after { border: 0.2em solid var(--ry) !important; box-shadow: 0 0 0.8em rgba(245, 197, 66, .55), inset 0 0 0.7em rgba(255, 224, 120, .3) !important; }
+.th-royal .tf-door .h {
+  background:
+    linear-gradient(125deg, rgba(255, 225, 130, .14) 0%, transparent 38%, rgba(255, 215, 90, .09) 62%, transparent 100%),
+    linear-gradient(180deg, var(--ry-bg) 0%, #0C0A08 100%) !important;
+}
+.th-royal .tf-tile .lab { color: #FFE89A !important; text-shadow: 0 0 0.4em rgba(245, 197, 66, .75), 0 2px 4px #000 !important; }
+.th-royal .tf-pit .bot { background: #070503 !important; }
+
+/* 3D. FROZEN ICE (عالم الجليد) */
+#quizHud.tf.th-ice { background: radial-gradient(120% 75% at 50% 25%, #0E3A5D 0%, #071B30 60%, #030C18 100%); }
+.th-ice .tf-room {
+  background:
+    radial-gradient(60% 45% at 50% 10%, rgba(165, 243, 252, .38), transparent 70%),
+    linear-gradient(180deg, #07223B 0%, #0D3B60 50%, #08233C 100%) !important;
+  box-shadow: inset 0 0 0 0.14em rgba(125, 232, 255, .7), 0 0 1.6em rgba(56, 189, 248, .4) !important;
+}
+.th-ice .tf-tile.no { --ic: #FB7185; --ic-bg: #3D1A33; }
+.th-ice .tf-tile.mid { --ic: #7DD3FC; --ic-bg: #124870; }
+.th-ice .tf-tile.yes { --ic: #34D399; --ic-bg: #0E4B45; }
+.th-ice .tf-tile::after { border: 0.2em solid var(--ic) !important; box-shadow: 0 0 0.9em var(--ic), inset 0 0 0.9em rgba(224, 247, 255, .5) !important; }
+.th-ice .tf-door .h {
+  background:
+    linear-gradient(130deg, rgba(255, 255, 255, .28) 0%, transparent 40%, rgba(186, 230, 253, .2) 65%, transparent 100%),
+    linear-gradient(180deg, var(--ic-bg) 0%, #0B2540 100%) !important;
+}
+.th-ice .tf-tile .lab { color: #F0FAFF !important; text-shadow: 0 0 0.45em var(--ic), 0 2px 4px rgba(0, 20, 40, .8) !important; }
+.th-ice .tf-pit .bot { background: radial-gradient(circle, #0D3A5C 0%, #041322 100%) !important; }
+
+/* ---- 4. SLEEK, FLUID, CRYSTAL-CLEAR END-OF-ROUND PODIUM ---- */
+.tf-big.pod-sleek {
+  background: transparent !important;
+  backdrop-filter: none !important;
+  padding: 0.7em 0.65em !important;
+}
+.tf-pod.sleek {
+  display: flex !important; flex-direction: column !important; align-items: center !important;
+  gap: 0.65em !important; width: 100% !important; max-width: 24em !important; margin: 0 auto !important;
+}
+.tf-pod.sleek .pd-stage {
+  display: grid !important; grid-template-columns: 1fr 1.18fr 1fr !important;
+  align-items: end !important; gap: 0.45em !important; width: 100% !important; direction: rtl;
+}
+.tf-pod.sleek .pd {
+  width: 100% !important; padding: 0.55em 0.35em 0 !important;
+  border-radius: 1.05em !important; overflow: hidden !important;
+  background: linear-gradient(180deg, rgba(28, 22, 62, .76), rgba(12, 9, 32, .82)) !important; backdrop-filter: blur(6px);
+  border: 1.5px solid rgba(255, 255, 255, .18) !important;
+  color: #fff !important;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, .48) !important;
+  display: flex !important; flex-direction: column !important; align-items: center !important; gap: 0.22em !important;
+  opacity: 0; transform: translateY(22px) scale(.92);
+  animation: podRise .55s cubic-bezier(.22, 1.2, .36, 1) var(--dl, 0ms) forwards !important;
+}
+.tf-big.keep .tf-pod.sleek .pd,
+.tf-big.keep .sleek-four,
+.tf-big.keep .sleek-top li { opacity: 1 !important; transform: none !important; animation: none !important; }
+
+.tf-pod.sleek .pd.p1 {
+  border-color: #FFD23A !important;
+  background: linear-gradient(180deg, rgba(84, 58, 12, .78), rgba(20, 14, 40, .84)) !important; backdrop-filter: blur(6px);
+  box-shadow: 0 0 0 1.5px rgba(255, 224, 120, .5), 0 0 28px rgba(255, 210, 58, .38) !important;
+}
+.tf-pod.sleek .pd.p2 { border-color: #CBD5E1 !important; }
+.tf-pod.sleek .pd.p3 { border-color: #F59E0B !important; }
+
+.tf-pod.sleek .pd-badge { font-size: 1.35em; line-height: 1; filter: drop-shadow(0 2px 6px rgba(0, 0, 0, .5)); }
+.tf-pod.sleek .pd.p1 .pd-badge { font-size: 1.65em; }
+.tf-pod.sleek .pd-av .tf-ph {
+  width: 3.3em !important; height: 3.3em !important; font-size: 1.05em !important;
+  border: 2.5px solid rgba(255, 255, 255, .85) !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .45) !important;
+}
+.tf-pod.sleek .pd.p1 .pd-av .tf-ph {
+  width: 4.1em !important; height: 4.1em !important; font-size: 1.2em !important;
+  border-color: #FFD23A !important; box-shadow: 0 0 18px rgba(255, 210, 58, .75) !important;
+}
+.tf-pod.sleek .pd-name {
+  font-size: 0.86em; font-weight: 900; color: #FFFFFF; text-align: center;
+  max-width: 100%; padding: 0 0.25em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, .7);
+}
+.tf-pod.sleek .pd.p1 .pd-name { font-size: 0.96em; color: #FFF5C2; }
+.tf-pod.sleek .pd-role { font-size: 0.66em; font-weight: 800; color: #A8B3DF; margin-bottom: 0.2em; }
+.tf-pod.sleek .pd.p1 .pd-role { color: #FFD970; }
+
+.tf-pod.sleek .pd-step {
+  width: 100%; display: grid; place-items: center; font-weight: 900; font-size: 1.15em;
+  color: #161028; padding: 0.28em 0;
+}
+.tf-pod.sleek .pd.p1 .pd-step { background: linear-gradient(180deg, #FFE066, #F59E0B); min-height: 2.4em; font-size: 1.35em; }
+.tf-pod.sleek .pd.p2 .pd-step { background: linear-gradient(180deg, #F1F5F9, #94A3B8); min-height: 1.75em; }
+.tf-pod.sleek .pd.p3 .pd-step { background: linear-gradient(180deg, #FDBA74, #C2410C); color: #fff; min-height: 1.35em; }
+
+/* 4th place spotlight bar */
+.sleek-four {
+  width: 100%; display: flex; align-items: center; gap: 0.6em;
+  padding: 0.45em 0.75em; border-radius: 0.95em;
+  background: linear-gradient(90deg, rgba(0, 240, 255, .2), rgba(22, 18, 52, .78)); backdrop-filter: blur(6px);
+  border: 1.5px solid rgba(0, 240, 255, .45); color: #fff;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .35);
+  opacity: 0; transform: translateY(14px);
+  animation: podRise .48s cubic-bezier(.22, 1.2, .36, 1) var(--dl, 0ms) forwards;
+}
+.sleek-four .pd-n {
+  width: 1.85em; height: 1.85em; border-radius: 50%; display: grid; place-items: center;
+  background: linear-gradient(135deg, #00F0FF, #3B82F6); color: #081226; font-weight: 900; font-size: 0.85em; flex-shrink: 0;
+}
+.sleek-four .tf-ph { width: 2.35em !important; height: 2.35em !important; font-size: 0.85em !important; border: 2px solid #7EEFFF; flex-shrink: 0; }
+.sleek-four .pd-fn { flex: 1; font-size: 0.92em; font-weight: 900; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: start; }
+.sleek-four .pd-sc { font-style: normal; font-size: 0.78em; font-weight: 900; color: #6BFFB0; background: rgba(22, 163, 74, .22); padding: 0.16em 0.55em; border-radius: 999px; border: 1px solid rgba(74, 222, 128, .45); }
+
+/* 5th-10th fluid grid */
+.sleek-top {
+  width: 100% !important; list-style: none !important; margin: 0 !important; padding: 0 !important;
+  display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 0.38em !important;
+}
+.sleek-top li {
+  display: flex !important; align-items: center !important; gap: 0.42em !important;
+  padding: 0.32em 0.5em !important; border-radius: 0.75em !important;
+  background: rgba(18, 14, 42, .74) !important; backdrop-filter: blur(5px); border: 1px solid rgba(255, 255, 255, .12) !important;
+  color: #fff !important;
+  opacity: 0; transform: translateY(12px);
+  animation: podRise .42s cubic-bezier(.22, 1.2, .36, 1) var(--dl, 0ms) forwards !important;
+}
+.sleek-top .pd-n {
+  width: 1.55em; height: 1.55em; border-radius: 50%; display: grid; place-items: center;
+  background: rgba(255, 255, 255, .12); color: #CBD5E1; font-size: 0.72em; font-weight: 900; flex-shrink: 0;
+}
+.sleek-top .tf-ph { width: 1.85em !important; height: 1.85em !important; font-size: 0.72em !important; border: 1.5px solid rgba(255, 255, 255, .35); flex-shrink: 0; }
+.sleek-top .pd-fn { flex: 1; font-size: 0.78em; font-weight: 800; color: #F2F4FF; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: start; }
+.sleek-top .pd-sc { font-style: normal; font-size: 0.68em; font-weight: 800; color: #7EEFFF; flex-shrink: 0; }
+
+@keyframes podRise {
+  from { opacity: 0; transform: translateY(18px) scale(.94); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+
+/* ---- v3.20.0 Stylized Chibi Hero Character Polish ---- */
+.tp-body { width: 2.15em !important; height: 2.45em !important; filter: drop-shadow(0 0.12em 0.14em rgba(0, 0, 0, .42)) !important; }
+.tp-head { width: 1.62em !important; height: 1.62em !important; margin-bottom: -0.32em !important;
+  box-shadow: 0 0 0 0.1em #fff, 0 0 0 0.16em rgba(0, 0, 0, .28), 0 0.16em 0.35em rgba(0, 0, 0, .42) !important; }
+.tp-tag { background: rgba(15, 11, 36, .86) !important; border: 1px solid rgba(255, 255, 255, .22); padding: 0.08em 0.55em !important; }
+.tp.champ-dance { opacity: 1 !important; }

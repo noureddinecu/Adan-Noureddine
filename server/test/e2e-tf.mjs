@@ -17,7 +17,7 @@ const p = await (await b.newContext({ ...devices['Pixel 7'] })).newPage();
 const errs = []; p.on('pageerror', e => errs.push(e.message));
 await p.goto('file:///home/user/Adan-Noureddine/web/tf.html'); await wait(2000);
 await p.tap('#hLive'); await wait(300);
-await p.evaluate(() => document.querySelectorAll('#control .cp-group').forEach(g => g.classList.add('open')));   // settings groups open/close: open them all
+await p.evaluate(() => { document.querySelectorAll('#control .cp-group').forEach(g => g.classList.add('open')); document.querySelectorAll('#control .cp-pane').forEach(x => x.classList.add('active')); });   // settings are in tabs: show them all
 await p.selectOption('#cp_source', 'relay');
 await p.fill('#cp_user', '@my_live'); await p.fill('#cp_relayUrl', `ws://127.0.0.1:${srv.port}`); await p.fill('#cp_token', 'tf');
 await p.fill('#cp_qTime', '30'); await p.selectOption('#cp_finalAt', '5');
@@ -101,15 +101,15 @@ await p.evaluate(() => Quiz.ctl.reveal());
 await p.waitForFunction(() => Quiz.phase === 'winner', null, { timeout: 15000 }); await wait(1200);
 await p.screenshot({ path: shots + '/tf_winner.png' });
 check(await p.evaluate(() => Quiz._debug().st.winner) === 'salma', 'the last one standing wins (salma), big photo shown');
-check(await p.evaluate(() => !!document.querySelector('.tf-win .tf-dancer .tp-head') && !!document.querySelector('.tf-win .tf-ph')), 'winner card: the champion dances (with his photo)');
+check(await p.evaluate(() => /SALMA/i.test(document.querySelector('.tf-champ-banner') ? document.querySelector('.tf-champ-banner').textContent : '')), 'winner banner names the champion (she dances inside the arena)');
 
 // --- podium: champion, runner-up (fell last; among equals the one with more right answers), top of the round
 await p.evaluate(() => Quiz.ctl.next());
-await p.waitForFunction(() => Quiz.phase === 'podium', null, { timeout: 10000 }); await wait(900);
+await p.waitForFunction(() => Quiz.phase === 'podium', null, { timeout: 10000 }); await wait(9000);   // the places appear one by one
 await p.screenshot({ path: shots + '/tf_podium.png' });
 const rk = await p.evaluate(() => Quiz._debug().st.ranking);
 check(rk[0] === 'salma' && rk[1] === 'hamza', 'podium: champion salma, runner-up hamza (fell last, more right answers than amine) — ' + rk.slice(0, 4).join(','));
-check(await p.evaluate(() => document.querySelectorAll('.tf-pod .pd').length) === 4, 'podium shows the last four');
+check(await p.evaluate(() => document.querySelectorAll('.tf-pod .pd').length + document.querySelectorAll('.tf-pod .pd-four').length) >= 4, 'podium shows the last four');
 // --- next round: everybody falls → no winner
 await p.evaluate(() => Quiz.ctl.next());
 await p.waitForFunction(() => Quiz.phase === 'lobby', null, { timeout: 10000 });

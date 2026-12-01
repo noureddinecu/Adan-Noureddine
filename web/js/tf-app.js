@@ -6,7 +6,7 @@
   'use strict';
   const $ = id => document.getElementById(id);
   const Sfx = G.Sfx;
-  const VERSION = '3.15.0';
+  const VERSION = '3.20.0';
   const SKEY = 'sahkhata.app.v1';
 
   // Logo: a green ✓ and a red ✗ on two floors, a little player in the middle
@@ -69,19 +69,13 @@
     document.querySelectorAll('.ico[data-i="help"]').forEach(e => { e.innerHTML = HELP; });
     document.querySelectorAll('.ico[data-i="back"]').forEach(e => { e.innerHTML = BACK; });
     G.Live.init({ game, Sfx, show, screen: () => screen, goMenu, openModal, alert: alertBox, confirm: confirmBox, toggleSound, soundOn: () => settings.sound });
-    bind('hLive', () => G.Live.openPanel('quiz'));
+    bind('hLive', () => G.Live.openPanel());
     bind('hDemo', () => G.Live.quickDemo());
     bind('hGuide', () => openModal('liveGuide'));
     bind('guideOk', closeModal);
     bind('hSound', toggleSound, false);
     bind('hTestSound', () => { G.testSound && G.testSound(); }, false);
-    // settings: every group is closed; a tap on its arrow (or its title) shows it, another tap hides it again
-    document.querySelectorAll('#control .cp-group').forEach(g => {
-      const h = g.querySelector('.cp-gh'); if (!h) return;
-      if (!h.querySelector('.cp-chev')) h.insertAdjacentHTML('beforeend', '<b class="cp-chev" aria-label="إظهار">⌄</b>');
-      g.classList.remove('open');
-      h.addEventListener('click', () => { Sfx.click(); g.classList.toggle('open'); });
-    });
+
     bind('cfYes', () => { const cb = confirmCb; closeModal(); cb && cb(); });
     bind('cfNo', closeModal);
     window.addEventListener('pointerdown', () => { Sfx.unlock(); if (screen === 'home' && G.Music && !G.Music.playing && G.homeMusic) G.homeMusic(true); });

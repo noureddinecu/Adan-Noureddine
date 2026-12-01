@@ -159,6 +159,11 @@
      Each song: bpm, chords (MIDI triads per bar), bass roots, a lead scale and a drum style. */
   const SONGS = [
     { name: 'arena', bpm: 124, chords: [[57, 60, 64], [53, 57, 60], [48, 52, 55], [55, 59, 62]], bass: [45, 41, 48, 43], lead: 'square', drums: 'four' },
+    { name: 'quizshow', bpm: 114, chords: [[57, 60, 64], [55, 58, 62], [53, 57, 60], [52, 56, 59]], bass: [45, 43, 41, 40], lead: 'pulse', drums: 'clock' },
+    { name: 'cyber', bpm: 132, chords: [[61, 64, 68], [56, 59, 63], [59, 63, 66], [54, 57, 61]], bass: [37, 44, 47, 42], lead: 'arp', drums: 'cyber' },
+    { name: 'atlas', bpm: 118, chords: [[62, 65, 69], [60, 64, 67], [58, 62, 65], [60, 64, 67]], bass: [38, 36, 34, 36], lead: 'oud', drums: 'atlas',
+      scale: [62, 64, 65, 67, 69, 70, 72, 74] },                                                     // Maghrebi / Atlas beat
+    { name: 'speedrun', bpm: 142, chords: [[60, 64, 67], [67, 71, 74], [69, 72, 76], [65, 69, 72]], bass: [48, 43, 45, 41], lead: 'arcade', drums: 'four' },
     { name: 'oriental', bpm: 108, chords: [[62, 66, 69], [55, 58, 62], [60, 63, 67], [62, 66, 69]], bass: [38, 43, 36, 38], lead: 'oud', drums: 'maqsum',
       scale: [62, 63, 66, 67, 69, 70, 72, 74] },                                                     // D Hijaz
     { name: 'synth', bpm: 116, chords: [[64, 67, 71], [60, 64, 67], [55, 59, 62], [62, 66, 69]], bass: [40, 36, 43, 38], lead: 'saw', drums: 'four' },
@@ -236,7 +241,22 @@
       return;
     }
     // ---- drums ----
-    if (S.drums === 'maqsum') {                      // doum-tek pattern (darbuka)
+    if (S.drums === 'clock') {                       // suspenseful quiz-show pulse + clock ticks
+      if (s16 % 4 === 0) kick(t, full ? 0.72 : 0.48, 125);
+      if (s16 % 2 === 0) noiseHit(t, s16 % 4 === 0 ? 0.14 : 0.08, 'bandpass', s16 % 4 === 0 ? 4200 : 3000, 0.025, 3.2);
+      if (hot && s16 % 2 === 1) noiseHit(t, 0.1, 'bandpass', 5200, 0.02, 3.5);
+      if (full && s16 === 12) noiseHit(t, 0.25, 'bandpass', 1500, 0.12, 1.1);
+    } else if (S.drums === 'cyber') {                // punchy neon cyberpunk driving beat
+      if (full ? s16 % 4 === 0 : s16 % 8 === 0) kick(t, hot ? 0.96 : 0.84, 165);
+      if (s16 === 4 || s16 === 12) noiseHit(t, full ? 0.44 : 0.26, 'bandpass', 2100, 0.15, 0.85);
+      if (s16 % 2 === 1) noiseHit(t, full ? 0.11 : 0.06, 'highpass', 8500, 0.035);
+      if (hot && (s16 === 14 || s16 === 15)) kick(t, 0.55, 140);
+    } else if (S.drums === 'atlas') {                // lively Moroccan bendir / chaabi groove
+      if (s16 === 0 || s16 === 6 || s16 === 10) tom(t, full ? 0.78 : 0.52, 92);
+      if (s16 === 3 || s16 === 8 || s16 === 12 || s16 === 14) noiseHit(t, full ? 0.3 : 0.18, 'bandpass', 2800, 0.055, 1.6);
+      if (full && (s16 === 4 || s16 === 12)) noiseHit(t, 0.24, 'bandpass', 1700, 0.08, 1.0); // clap
+      if (hot && s16 % 2 === 1) noiseHit(t, 0.08, 'highpass', 9200, 0.04);
+    } else if (S.drums === 'maqsum') {               // doum-tek pattern (darbuka)
       if (s16 === 0 || s16 === 8) tom(t, full ? 0.75 : 0.5, 85);
       if (s16 === 2 || s16 === 6 || s16 === 12) noiseHit(t, full ? 0.32 : 0.2, 'bandpass', 3200, 0.06, 1.5);
       if (hot && s16 % 2 === 1) noiseHit(t, 0.07, 'highpass', 9000, 0.05);  // riq jingles
@@ -256,8 +276,22 @@
     else if (s16 % 2 === 0) synth(t, hz(root + (s16 % 8 === 6 ? 12 : 0)), full ? 0.22 : 0.14, STEP * 1.7, 'sawtooth', full ? 520 : 320);
     // ---- lead ----
     if (full) {
-      if (S.lead === 'oud') {                        // maqam run
+      if (S.lead === 'oud') {                        // maqam / atlas run
         if (s16 % 2 === 0) { const sc = S.scale, i = (s16 / 2 + bar * 3) % sc.length; synth(t, hz(sc[i] + (hot ? 12 : 0)), hot ? 0.09 : 0.07, STEP * 1.6, 'triangle', 2600, true); }
+      } else if (S.lead === 'pulse') {               // quiz-show suspense stabs
+        if (s16 % 4 === 0 || (hot && s16 % 2 === 0)) {
+          const n = chord[(s16 / 4 | 0) % 3] + 12 + (hot ? 12 : 0);
+          synth(t, hz(n), hot ? 0.08 : 0.055, STEP * 1.3, 'triangle', hot ? 2600 : 1600);
+        }
+      } else if (S.lead === 'arp') {                 // fast cyberpunk arpeggio
+        const pat = [0, 1, 2, 1, 2, 0, 2, 1];
+        const n = chord[pat[s16 % 8]] + 12 + (s16 >= 8 ? 12 : 0);
+        synth(t, hz(n), hot ? 0.075 : 0.052, STEP * 0.75, 'sawtooth', hot ? 3600 : 2400);
+      } else if (S.lead === 'arcade') {              // energetic speedrun chiptune lead
+        if (s16 % 2 === 0 || hot) {
+          const n = chord[(s16 + bar) % 3] + 24 - (s16 % 4 === 0 ? 12 : 0);
+          synth(t, hz(n), hot ? 0.07 : 0.05, STEP * 0.65, 'square', hot ? 3800 : 2800);
+        }
       } else {
         const n = chord[s16 % 3] + 12 + (hot ? 12 : 0) + (s16 % 6 === 5 ? 12 : 0);
         synth(t, hz(n), hot ? 0.07 : 0.05, STEP * 0.9, S.lead === 'saw' ? 'sawtooth' : 'square', hot ? 3200 : 2200);

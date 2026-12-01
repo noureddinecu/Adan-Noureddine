@@ -59,150 +59,221 @@
     <div class="qz-guides" id="qzGuides"><div class="g-top">واجهة TikTok (الاسم، المشاهدون، ✕)</div><div class="g-bottom">تعليقات TikTok 💬 + خانة الكتابة + 🎁</div></div>
   </section>
 
-  <section id="control" class="screen">
-    <div class="header">
-      <button class="icon-btn" id="cpClose" aria-label="close"><span class="ico" data-i="back"></span></button>
-      <h2>لوحة التحكم</h2>
+  <section id="control" class="screen cp-modern">
+    <div class="cp-topbar">
+      <button class="cp-backbtn" id="cpClose" aria-label="close"><span class="ico" data-i="back"></span></button>
+      <div class="cp-titlewrap">
+        <h2>لوحة التحكم</h2>
+        <span class="cp-submsg" id="cpStatusMsg">جاهز للبث المباشر</span>
+      </div>
       <span class="cp-pill" id="cpStatus">غير متصل</span>
     </div>
-    <div class="scroll">
-      <p class="cp-msg" id="cpStatusMsg"></p>
 
-      <div id="cpSetup">
-        <button class="btn primary big" id="cpStart"><span class="live-dot"></span>ابدأ جلسة TikTok LIVE</button>
-        <button class="btn" id="cpResume" style="display:none"></button>
-        <div class="cp-row2">
-          <button class="btn" id="cpGuide"><span class="ico" data-i="help"></span>كيف أبدأ البث؟</button>
-          <button class="btn" id="cpTikTok">♪ افتح TikTok</button>
+    <nav class="cp-tabs" role="tablist">
+      <button type="button" class="cp-tab active" data-tab="main"><i>📡</i><span>التحكم والاتصال</span></button>
+      <button type="button" class="cp-tab" data-tab="game"><i>🎮</i><span>اللعبة والصوت</span></button>
+      <button type="button" class="cp-tab" data-tab="monitor"><i>📊</i><span>المراقبة</span></button>
+    </nav>
+
+    <div class="cp-scroll">
+      <!-- ===== TAB 1: CONTROL & CONNECTION ===== -->
+      <div class="cp-pane active" id="cpTabMain" data-pane="main">
+        <div id="cpSetup" class="cp-box hero">
+          <button class="cp-cta" id="cpStart"><span class="live-dot"></span><span>ابدأ جلسة TikTok LIVE</span></button>
+          <button class="cp-btn accent" id="cpResume" style="display:none"></button>
+          <div class="cp-row2">
+            <button class="cp-btn" id="cpTikTok">♪ افتح TikTok</button>
+            <button class="cp-btn" id="cpGuide">📖 دليل البث</button>
+          </div>
+        </div>
+
+        <div id="cpLive" class="cp-box hero" style="display:none">
+          <button class="cp-cta" id="cpBack">📺 العودة إلى شاشة البث</button>
+          <div class="cp-grid">
+            <button class="cp-btn" id="cpNew">▶️ جولة جديدة</button>
+            <button class="cp-btn" id="cpPause">⏸️ إيقاف / متابعة</button>
+            <button class="cp-btn" id="cpReveal">👁️ إنهاء الوقت</button>
+            <button class="cp-btn" id="cpNext">⏭️ التالي</button>
+            <button class="cp-btn" id="cpReplay">🔁 إعادة الجولة</button>
+            <button class="cp-btn" id="cpSound">🔊 الصوت</button>
+          </div>
+          <div class="cp-row2">
+            <button class="cp-btn" id="cpTikTok2">♪ افتح TikTok</button>
+            <button class="cp-btn danger" id="cpEnd">⏹️ إنهاء الجلسة</button>
+          </div>
+          <p class="cp-tip">💡 أثناء البث: <b>زر الصوت +</b> للتالي · <b>زر الصوت −</b> للاستراحة ☕. الضغط المطوّل في الزاوية العلوية يفتح هذه اللوحة.</p>
+        </div>
+
+        <div class="cp-box cp-form">
+          <h3 class="cp-sec-h">🔌 الاتصال بـ TikTok LIVE</h3>
+          <label>مصدر التعليقات
+            <select id="cp_source">
+              <option value="relay">TikTok عبر سيرفر Render (البث الحقيقي)</option>
+              <option value="sim">وضع التجربة (مشاهدون وهميون)</option>
+            </select>
+          </label>
+          <label data-src="relay">حسابك على TikTok
+            <input id="cp_user" placeholder="@username" autocapitalize="off" autocomplete="off">
+          </label>
+          <label data-src="relay">رابط سيرفر Render
+            <input id="cp_relayUrl" placeholder="your-server.onrender.com" autocapitalize="off" inputmode="url">
+          </label>
+          <label data-src="relay">الرمز السري (ACCESS_TOKEN)
+            <input id="cp_token" type="password" autocomplete="off" placeholder="اختياري حسب إعداد السيرفر">
+          </label>
+          <label data-src="sim">عدد المشاهدين الوهميين
+            <input id="cp_simViewers" type="number" min="3" max="300">
+          </label>
         </div>
       </div>
 
-      <div id="cpLive" style="display:none">
-        <button class="btn primary big" id="cpBack">📺 العودة إلى شاشة البث</button>
-        <div class="cp-row2">
-          <button class="btn" id="cpTikTok2">♪ افتح TikTok</button>
-          <button class="btn" id="cpGuide2"><span class="ico" data-i="help"></span>كيف أبدأ البث؟</button>
+      <!-- ===== TAB 2: GAME, AUDIO & SCREEN ===== -->
+      <div class="cp-pane" id="cpTabGame" data-pane="game">
+        <div class="cp-box cp-form">
+          <h3 class="cp-sec-h">🎮 قواعد اللعبة والأسئلة</h3>
+          <label>مجموعة الأسئلة <small id="cpSetNow" class="cp-hint"></small>
+            <select id="cp_qSet">
+              <option value="auto">متابعة تلقائياً من حيث توقفت · مستحسن</option>
+              <option value="1">المجموعة 1</option><option value="2">المجموعة 2</option>
+              <option value="3">المجموعة 3</option><option value="4">المجموعة 4</option>
+              <option value="5">المجموعة 5</option><option value="6">المجموعة 6</option>
+              <option value="7">المجموعة 7</option><option value="8">المجموعة 8</option>
+              <option value="9">المجموعة 9</option><option value="10">المجموعة 10</option>
+            </select>
+          </label>
+          <div class="cp-2col">
+            <label>مدة التسجيل («العب»)
+              <select id="cp_lobbyTime">
+                <option value="60">دقيقة</option>
+                <option value="90">دقيقة ونصف</option>
+                <option value="120">دقيقتان ★</option>
+                <option value="180">3 دقائق</option>
+              </select>
+            </label>
+            <label>أقل عدد لاعبين
+              <select id="cp_minPlayers">
+                <option value="2">2 ★</option><option value="3">3</option>
+                <option value="5">5</option><option value="10">10</option>
+              </select>
+            </label>
+          </div>
+          <div class="cp-2col">
+            <label>العودة بهدية (لكل لاعب)
+              <select id="cp_reviveMax">
+                <option value="0">ممنوعة</option><option value="1">مرة</option>
+                <option value="2">مرتان ★</option><option value="3">3 مرات</option>
+              </select>
+            </label>
+            <label>أقل قيمة للعودة
+              <select id="cp_reviveMin">
+                <option value="1">أي هدية (وردة) ★</option><option value="5">5 عملات+</option>
+                <option value="10">10 عملات+</option><option value="30">30 عملة+</option>
+                <option value="100">100 عملة+</option>
+              </select>
+            </label>
+          </div>
+          <label>المرحلة النهائية (لا عودة بالهدية) عندما يبقى
+            <select id="cp_finalAt">
+              <option value="5">5 لاعبين</option><option value="10">10 لاعبين ★</option>
+              <option value="15">15 لاعباً</option><option value="20">20 لاعباً</option>
+            </select>
+          </label>
         </div>
-        <h3 class="cp-h">الجولة</h3>
-        <div class="cp-grid">
-          <button class="btn" id="cpNew">▶️ سؤال جديد</button>
-          <button class="btn" id="cpPause">⏸️ إيقاف / متابعة</button>
-          <button class="btn" id="cpReveal">👁️ إظهار الإجابة</button>
-          <button class="btn" id="cpNext">⏭️ التالي</button>
-          <button class="btn" id="cpReplay">🔁 تحدٍّ جديد من 1</button>
-          <button class="btn" id="cpSound">🔊 تشغيل / إيقاف الصوت</button>
-          <button class="btn danger" id="cpEnd">⏹️ إنهاء الجلسة</button>
+
+        <div class="cp-box cp-form">
+          <h3 class="cp-sec-h">⏱️ الأوقات والإيقاع</h3>
+          <div class="cp-3col">
+            <label>وقت الإجابة (ث)
+              <input id="cp_qTime" type="number" min="8" max="60">
+            </label>
+            <label>تأخّر البث (ث)
+              <select id="cp_grace">
+                <option value="5">5 ث</option><option value="8">8 ث</option>
+                <option value="10">10 ث ★</option><option value="15">15 ث</option>
+              </select>
+            </label>
+            <label>بين سؤالين
+              <select id="cp_gapTime">
+                <option value="5">5 ث</option><option value="7">7 ث ★</option>
+                <option value="10">10 ث</option>
+              </select>
+            </label>
+          </div>
         </div>
-        <p class="cp-note">💡 أثناء البث: <b>زر الصوت +</b> = التالي / إظهار الإجابة · <b>زر الصوت −</b> = استراحة ☕ / عودة. لا يرى المشاهدون شيئاً. الضغط المطوّل في الزاوية العلوية أو زر الرجوع يفتح هذه اللوحة (ويراها المشاهدون).</p>
+
+        <div class="cp-box cp-form">
+          <h3 class="cp-sec-h">🎵 الموسيقى والهدايا</h3>
+          <div class="cp-sw"><span>🎵 تشغيل الموسيقى الحماسية</span><label class="switch"><input type="checkbox" id="cp_music"><i></i></label></div>
+          <label>المقطع الموسيقي
+            <select id="cp_musicSong">
+              <option value="arena">⭐ Arena (الرئيسية)</option>
+              <option value="quizshow">🎬 تشويق المسابقات (Quiz Show)</option>
+              <option value="cyber">🌃 نيون سايبر (Cyber Pulse)</option>
+              <option value="atlas">🥁 إيقاع مغربي (Atlas Beat)</option>
+              <option value="speedrun">⚡ سباق الثواني (Speed Run)</option>
+              <option value="oriental">🪘 شرقية (دربوكة)</option>
+              <option value="synth">🎹 Synth</option>
+              <option value="funk">🕺 Funk</option>
+              <option value="auto">🔄 تبديل تلقائي (كل 15 دقيقة)</option>
+            </select>
+          </label>
+          <label>مستوى صوت الموسيقى
+            <select id="cp_musicVol">
+              <option value="0.3">منخفض ★</option><option value="0.5">متوسط</option>
+              <option value="0.7">مرتفع</option><option value="0.9">مرتفع جداً</option>
+            </select>
+          </label>
+          <div class="cp-sw"><span>🎁 تفعيل الشكر على الهدايا</span><label class="switch"><input type="checkbox" id="cp_giftThanks"><i></i></label></div>
+          <button class="cp-btn accent" id="cpTestSound" type="button">🔊 تجربة الصوت والموسيقى</button>
+        </div>
+
+        <div class="cp-box cp-form">
+          <h3 class="cp-sec-h">📱 شاشة TikTok والتحكم</h3>
+          <div class="cp-2col">
+            <label>مساحة الأعلى
+              <select id="cp_topSpace">
+                <option value="0">بدون</option><option value="10">10%</option>
+                <option value="13">13% ★</option><option value="17">17%</option>
+              </select>
+            </label>
+            <label>مساحة التعليقات (أسفل)
+              <select id="cp_freeSpace">
+                <option value="0">بدون</option><option value="30">30% ★</option>
+                <option value="38">38%</option><option value="40">40%</option>
+                <option value="45">45%</option>
+              </select>
+            </label>
+          </div>
+          <label>🎨 شكل اللعبة
+            <select id="cp_tfTheme">
+              <option value="neon">🌃 Cyberpunk Neon (النيون) ★</option>
+              <option value="classic">🎈 الكلاسيكي (الفاتح الملون)</option>
+              <option value="stadium">🏟️ ملعب الأبطال (Stadium)</option>
+              <option value="volcano">🌋 حمم البركان (Volcano)</option>
+              <option value="royal">👑 القصر الذهبي (Royal Gold)</option>
+              <option value="ice">❄️ عالم الجليد (Frozen Ice)</option>
+            </select>
+          </label>
+          <div class="cp-sw"><span>📐 إظهار حدود شاشة TikTok (للتجربة)</span><label class="switch"><input type="checkbox" id="cp_showGuides"><i></i></label></div>
+          <div class="cp-sw"><span>🔊 التحكم بأزرار الصوت (+ / −)</span><label class="switch"><input type="checkbox" id="cp_volKeys"><i></i></label></div>
+          <button class="cp-btn" id="cpBattery" type="button">🔋 إعدادات بطارية الهاتف (منع الإغلاق)</button>
+        </div>
       </div>
 
-      <h3 class="cp-h">الإحصائيات</h3>
-      <div class="cp-stats" id="cpStats"></div>
-      <ol class="cp-top" id="cpTop"></ol>
-      <h3 class="cp-h">آخر التعليقات الواصلة</h3>
-      <ul class="cp-recent card" id="cpRecent"></ul>
-      <p class="cp-note">إذا كتب أحدهم تعليقاً ولم يظهر هنا، فالتعليق لم يصل إلى اللعبة. وإذا ظهر بعبارة «قبل السؤال» فمعناه أنه كتب قبل ظهور السؤال.</p>
-
-      <h3 class="cp-h">إجابة يدوية</h3>
-      <div class="cp-manual card">
-        <input id="cpManName" placeholder="اسم المشارك" maxlength="40">
-        <input id="cpManNum" placeholder="رقم" inputmode="numeric" maxlength="2">
-        <button class="btn" id="cpManualAdd">أضف</button>
-      </div>
-      <p class="cp-note">إذا لم يعمل الربط التلقائي، اكتب الأسماء والإجابات التي تراها في التعليقات أثناء السؤال.</p>
-
-      <h3 class="cp-h">الإعدادات</h3>
-      <div class="cp-groups cp-form">
-      <div class="cp-group"><h4 class="cp-gh"><i>🔌</i>الاتصال بـ TikTok</h4>
-        <select id="cp_game" hidden><option value="quiz">🧠 تحدي الثقافة</option></select>
-        <label>مصدر التعليقات
-          <select id="cp_source">
-            <option value="relay">TikTok عبر خادمي (مستحسن)</option>
-            <option value="youtube">▶️ YouTube LIVE عبر خادمي</option>
-            <option value="euler">TikTok مباشرة عبر Euler Stream (تجريبي)</option>
-            <option value="sim">وضع التجربة (مشاهدون وهميون)</option>
-            <option value="manual">يدوي (أُدخل الإجابات بنفسي)</option>
-          </select></label>
-        <label data-src="relay euler">حسابك على TikTok<input id="cp_user" placeholder="@username" autocapitalize="off" autocomplete="off"></label>
-        <label data-src="youtube">رابط اللايف ديال YouTube (ولا @القناة)<input id="cp_ytLink" placeholder="https://youtube.com/live/… ولا @channel" autocapitalize="off" autocomplete="off" inputmode="url"></label>
-        <label data-src="relay youtube">رابط الخادم<input id="cp_relayUrl" placeholder="goldrail-live-relay.onrender.com" autocapitalize="off" inputmode="url"></label>
-        <label data-src="relay youtube">الرمز السري (ACCESS_TOKEN)<input id="cp_token" type="password" autocomplete="off"></label>
-        <label data-src="euler">Euler Stream API key<input id="cp_eulerKey" type="password" autocomplete="off"></label>
-        <label data-src="sim">عدد المشاهدين الوهميين<input id="cp_simViewers" type="number" min="3" max="300"></label>
-      </div>
-      <div class="cp-group"><h4 class="cp-gh"><i>🎮</i>قواعد اللعبة</h4>
-        <label>مجموعة الأسئلة التي يبدأ بها البث <small id="cpSetNow" style="opacity:.7"></small>
-          <select id="cp_qSet"><option value="auto">متابعة تلقائياً من حيث توقفت · مستحسن</option><option value="1">المجموعة 1</option><option value="2">المجموعة 2</option><option value="3">المجموعة 3</option><option value="4">المجموعة 4</option><option value="5">المجموعة 5</option><option value="6">المجموعة 6</option><option value="7">المجموعة 7</option><option value="8">المجموعة 8</option><option value="9">المجموعة 9</option><option value="10">المجموعة 10</option></select>
-          <small style="opacity:.7;font-weight:400">10 مجموعات مختلفة، في كل واحدة أسئلة سهلة ثم متوسطة ثم صعبة. عندما تنتهي المجموعة ينتقل البث تلقائياً إلى التي بعدها.</small></label>
-        <label>مدة التسجيل («العب») قبل الأسئلة
-          <select id="cp_lobbyTime"><option value="60">دقيقة</option><option value="90">دقيقة ونصف</option><option value="120">دقيقتان · مستحسن</option><option value="180">3 دقائق</option></select></label>
-        <label>أقل عدد من اللاعبين لبدء الأسئلة
-          <select id="cp_minPlayers"><option value="2">2 · مستحسن</option><option value="3">3</option><option value="5">5</option><option value="10">10</option></select></label>
-        <label>العودة إلى اللعبة بهدية (لكل لاعب في الجولة)
-          <select id="cp_reviveMax"><option value="0">ممنوعة</option><option value="1">مرة واحدة</option><option value="2">مرتان · مستحسن</option><option value="3">3 مرات</option></select></label>
-        <label>أقل قيمة للهدية التي تُعيد اللاعب
-          <select id="cp_reviveMin"><option value="1">أي هدية (حتى الوردة) · مستحسن</option><option value="5">5 عملات أو أكثر</option><option value="10">10 عملات أو أكثر</option><option value="30">30 عملة أو أكثر</option><option value="100">100 عملة أو أكثر</option></select></label>
-        <label>المرحلة النهائية (لا عودة، حتى بالهدية) عندما يبقى
-          <select id="cp_finalAt"><option value="5">5 لاعبين</option><option value="10">10 لاعبين · مستحسن</option><option value="15">15 لاعباً</option><option value="20">20 لاعباً</option></select></label>
-      </div>
-      <div class="cp-group"><h4 class="cp-gh"><i>⏱️</i>الأوقات والإيقاع</h4>
-        <label>وقت الإجابة (بالثواني)<input id="cp_qTime" type="number" min="8" max="60"></label>
-        <label data-game="quiz">وقت إضافي خفي لتأخّر البث
-          <select id="cp_grace"><option value="5">5 ثوانٍ</option><option value="8">8 ثوانٍ</option><option value="10">10 ثوانٍ · مستحسن</option><option value="15">15 ثانية</option></select></label>
-        <label>الوقت بين سؤالين («بقي … من أصل …»)
-          <select id="cp_gapTime"><option value="5">5 ثوانٍ</option><option value="7">7 ثوانٍ · مستحسن</option><option value="10">10 ثوانٍ</option></select></label>
-      </div>
-      <div class="cp-group"><h4 class="cp-gh"><i>🎵</i>الموسيقى والمؤثرات</h4>
-        <div class="cp-sw" data-game="quiz"><span>🎵 موسيقى حماسية</span><label class="switch"><input type="checkbox" id="cp_music"><i></i></label></div>
-        <label data-game="quiz">الموسيقى
-          <select id="cp_musicSong">
-            <option value="arena">⭐ Arena (الرئيسية)</option>
-            <option value="oriental">🪘 شرقية (دربوكة)</option>
-            <option value="synth">🎹 Synth</option>
-            <option value="funk">🕺 Funk</option>
-            <option value="auto">🔄 تبديل تلقائي</option>
-          </select></label>
-        <label data-game="quiz">صوت الموسيقى
-          <select id="cp_musicVol"><option value="0.3">منخفض · مستحسن</option><option value="0.5">متوسط</option><option value="0.7">مرتفع</option><option value="0.9">مرتفع جداً</option></select></label>
-        <label data-game="quiz">تبديل الموسيقى (عند اختيار «تبديل تلقائي»)
-          <select id="cp_musicRotate"><option value="15">كل 15 دقيقة</option><option value="20">كل 20 دقيقة</option><option value="30">كل 30 دقيقة</option></select></label>
-        <button class="btn" id="cpTestSound" type="button">🔊 جرّب الصوت</button>
-      </div>
-      <div class="cp-group"><h4 class="cp-gh"><i>🎁</i>الهدايا</h4>
-        <div class="cp-sw" data-game="quiz"><span>🎁 الشكر على الهدية (صورة كبيرة على اليمين)</span><label class="switch"><input type="checkbox" id="cp_giftThanks"><i></i></label></div>
-        <label data-game="quiz">مدة ظهور الشكر
-          <select id="cp_giftShow"><option value="3">3 ثوانٍ</option><option value="4">4 ثوانٍ · مستحسن</option><option value="6">6 ثوانٍ</option><option value="8">8 ثوانٍ</option></select></label>
-        <div class="cp-sw" data-game="quiz"><span>👏 تصفيق خفيف مع الشكر</span><label class="switch"><input type="checkbox" id="cp_applause"><i></i></label></div>
-      </div>
-      <div class="cp-group"><h4 class="cp-gh"><i>📱</i>شاشة TikTok</h4>
-        <label data-game="quiz">مساحة واجهة TikTok في الأعلى
-          <select id="cp_topSpace">
-            <option value="0">بدون</option>
-            <option value="10">صغيرة (10%)</option>
-            <option value="13">متوسطة (13%) · مستحسن</option>
-            <option value="17">كبيرة (17%)</option>
-          </select></label>
-        <label data-game="quiz">مساحة تعليقات TikTok في الأسفل
-          <select id="cp_freeSpace">
-            <option value="0">بدون (اللعبة تملأ الشاشة)</option>
-            <option value="30">30% · مستحسن (لعبة كبيرة)</option>
-            <option value="38">متوسطة (38%)</option>
-            <option value="40">40%</option>
-            <option value="45">كبيرة (45%)</option>
-          </select></label>
-        <label>🎨 شكل اللعبة
-          <select id="cp_tfTheme"><option value="neon">🌃 Cyberpunk Neon · جديد</option><option value="classic">🎈 الكلاسيكي (الفاتح الملون)</option></select></label>
-        <div class="cp-sw" data-game="quiz"><span>إظهار حدود TikTok فوق اللعبة (للتجربة، أوقفها قبل البث)</span><label class="switch"><input type="checkbox" id="cp_showGuides"><i></i></label></div>
-      </div>
-      <div class="cp-group"><h4 class="cp-gh"><i>⚙️</i>متقدّم</h4>
-        <div class="cp-sw"><span>تشغيل تلقائي (الأسئلة تتوالى وحدها)</span><label class="switch"><input type="checkbox" id="cp_autopilot"><i></i></label></div>
-        <div class="cp-sw"><span>التحكم بأزرار الصوت</span><label class="switch"><input type="checkbox" id="cp_volKeys"><i></i></label></div>
-        <div class="cp-sw"><span>توفير البطارية (30 صورة/ثانية)</span><label class="switch"><input type="checkbox" id="cp_saver"><i></i></label></div>
-      </div>
-      </div>
-      <div class="cp-row2">
-        <button class="btn" id="cpBattery">🔋 إعدادات البطارية</button>
-        <button class="btn" id="cpReset">🗑️ مسح الترتيب</button>
+      <!-- ===== TAB 3: LIVE MONITOR ===== -->
+      <div class="cp-pane" id="cpTabMonitor" data-pane="monitor">
+        <div class="cp-box">
+          <h3 class="cp-sec-h">📊 إحصائيات الجلسة</h3>
+          <div class="cp-stats" id="cpStats"></div>
+        </div>
+        <div class="cp-box">
+          <h3 class="cp-sec-h">💬 آخر التعليقات الواصلة</h3>
+          <ul class="cp-recent" id="cpRecent"></ul>
+          <p class="cp-tip">إذا كتب أحدهم تعليقاً ولم يظهر هنا، تأكد من اتصال السيرفر واسم الحساب.</p>
+        </div>
+        <div class="cp-box">
+          <button class="cp-btn danger" id="cpReset" type="button">🗑️ مسح بيانات وإحصائيات الجلسة</button>
+        </div>
       </div>
     </div>
   </section>
@@ -243,7 +314,7 @@
   <script src="js/tf-sets.js"></script>
   <script src="js/tf.js"></script>
   <script src="pc-config.js"></script><!-- PC/OBS only (missing in the phone app: ignored) -->
-  <script src="js/live.js"></script>
+  <script src="js/tf-live.js"></script>
   <script src="js/tf-app.js"></script>
 </body>
 </html>

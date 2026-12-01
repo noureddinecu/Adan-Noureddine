@@ -119,7 +119,7 @@ export function createRelay(opts) {
   const log = opts.log || (() => {});
   const retryMs = opts.retryMs || 20000;
   const retryMaxMs = opts.retryMaxMs || retryMs;           // > retryMs: wait longer and longer while offline (saves API quota)
-  const normalise = opts.normalise || normaliseUniqueId;   // TikTok username by default (YouTube passes its own)
+  const normalise = opts.normalise || normaliseUniqueId;   // TikTok username by default
   const rooms = new Map(); // uniqueId -> room
 
   function broadcast(room, msg) {
