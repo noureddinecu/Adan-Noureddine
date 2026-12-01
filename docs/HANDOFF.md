@@ -4,7 +4,7 @@
 > **لصاحب المشروع:** هاد الملف كتعطيه لأي مساعد ذكي (Google Antigravity ولا غيرو) باش يفهم كلشي ويكمل الخدمة.
 > **For the AI assistant taking over:** read this whole file before touching anything. Part 1 is how to work with the owner,
 > Part 2 is the system, Part 3 is how to build / deploy / test, Part 4 is the history and the open items.
-> Last update: 2026-12-01 · game **v3.22.0** (Android versionCode 48) · server **3.5.0**.
+> Last update: 2026-12-01 · game **v3.22.0** (Android versionCode 48) · server **3.6.0**.
 
 ---
 
@@ -94,8 +94,8 @@ Environment variables (Render → Environment):
 | `YT_API_KEY` | no — **obsolete** | YouTube was removed in 3.3.0; can be deleted (and the key deleted in Google Cloud) |
 
 Endpoints:
-- `GET /` → status page «صح أم خطأ — خادم البث المباشر» (version, rooms, keep-awake, token protection; no secrets).
-- `GET /health` → `{"ok":true,"version":"3.5.0","rooms":0,"auth":true,"awake":true,...}`
+- `GET /` → status page «صح أم خطأ — خادم البث المباشر» (server/src/home.js: status, uptime, connected lives, version, keep-awake, token protection; refreshes from /health every 15 s; no secrets).
+- `GET /health` → `{"ok":true,"version":"3.6.0","rooms":0,"auth":true,"awake":true,...}`
 - `WS /ws?user=<tiktok username>&token=<ACCESS_TOKEN>` → messages `{t:'status'|'chat'|'gift'|'viewers'|'like'|'follow'|'share', ...}`.
   One upstream TikTok connection per account, shared by all apps; retries while the account is offline (code 4404 → app retries in 20 s).
 
