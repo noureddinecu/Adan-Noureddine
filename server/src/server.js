@@ -21,7 +21,7 @@ const TOKEN = process.env.ACCESS_TOKEN || '';
 const EULER = process.env.EULER_API_KEY || '';
 const log = (...a) => console.log(new Date().toISOString(), ...a);
 // bump on every server change → visible at /health so the host can check what Render runs
-export const RELAY_VERSION = '3.6.0';   // 3.3: TikTok only · 3.4: «صح أم خطأ» front page · 3.5: never sleeps · 3.6: new front page
+export const RELAY_VERSION = '3.7.0';   // 3.3: TikTok only · 3.4: «صح أم خطأ» front page · 3.5: never sleeps · 3.6: new front page · 3.7: quick tools, latency, live status, checklist
 const STARTED_AT = Date.now();
 
 export function startServer({ port = PORT, token = TOKEN, createConnection, events } = {}) {
@@ -43,13 +43,15 @@ export function startServer({ port = PORT, token = TOKEN, createConnection, even
   const server = http.createServer((req, res) => {
     const url = new URL(req.url, 'http://x');
     res.setHeader('Access-Control-Allow-Origin', '*');
+    const live = relay.stats().filter(r => r.state === 'connected').length;
+    const clients = wss.clients.size;
     if (url.pathname === '/health') {
       res.writeHead(200, { 'Content-Type': 'application/json' });
-      return res.end(JSON.stringify({ ok: true, version: RELAY_VERSION, rooms: relay.rooms.size, auth: !!token, awake: !!awake, startedAt: STARTED_AT, time: Date.now() }));
+      return res.end(JSON.stringify({ ok: true, version: RELAY_VERSION, rooms: relay.rooms.size, live, clients, auth: !!token, awake: !!awake, startedAt: STARTED_AT, time: Date.now() }));
     }
     if (url.pathname === '/') {
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-      return res.end(homePage({ version: RELAY_VERSION, rooms: relay.rooms.size, auth: !!token, awake: !!awake, startedAt: STARTED_AT }));
+      return res.end(homePage({ version: RELAY_VERSION, rooms: relay.rooms.size, live, clients, auth: !!token, awake: !!awake, startedAt: STARTED_AT }));
     }
     res.writeHead(404); res.end('not found');
   });

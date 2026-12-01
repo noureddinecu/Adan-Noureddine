@@ -60,6 +60,15 @@ test('relay forwards chats to every app client, rejects bad tokens', async () =>
     assert.ok(a.msgs.some(m => m.t === 'pong'));
     const h = await (await fetch(`http://127.0.0.1:${srv.port}/health`)).json();
     assert.equal(h.ok, true);
+    assert.equal(h.rooms, 1);
+    assert.equal(h.live, 1);
+    assert.equal(h.clients, 2);
+    const html = await (await fetch(`http://127.0.0.1:${srv.port}/`)).text();
+    assert.ok(html.includes('نسخ رابط الخادم'), 'home page includes copy URL button');
+    assert.ok(html.includes('فحص السرعة الآن'), 'home page includes speed check button');
+    assert.ok(html.includes('تذكير قبل البث'), 'home page includes pre-live checklist button');
+    assert.ok(html.includes('مباشر الآن'), 'home page shows live state when connected');
+    assert.ok(!html.includes('s3cret'), 'home page never leaks access token');
     a.close(); b.close();
   } finally { srv.close(); }
 });
