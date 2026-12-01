@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#2A1B4D">
+  <title>صح أم خطأ</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/tf.css">
+  <script>window.APP_KEY = 'sahkhata.live.v1'; window.APP_DEFAULTS = { qTime: 20, grace: 10, lobbyTime: 120, gapTime: 7, giftHype: 0, musicVol: 0.3, tfVer: 6, freeSpace: 30, tfTheme: 'neon', minPlayers: 2, reviveMax: 2, reviveMin: 1, finalAt: 10, voice: 'off', autopilot: true, lang: 'ar', giftDelay: 0, qSet: 'auto' };</script>
+</head>
+<body class="tf-app">
+  <!-- ============ SPLASH ============ -->
+  <section id="splash" class="screen active">
+    <div class="splash-inner">
+      <div class="tf-applogo big" id="splashLogo"></div>
+      <h1 class="title">صح <span class="hl">أم</span> خطأ</h1>
+      <p class="subtitle">لعبة الإقصاء المباشرة على TikTok LIVE</p>
+      <div class="loader"><i></i></div>
+    </div>
+  </section>
+
+  <!-- ============ HOME ============ -->
+  <section id="home" class="screen">
+    <div class="home-top">
+      <span class="home-ver" id="homeVer"></span>
+      <button class="icon-btn" id="hSound" aria-label="sound"></button>
+    </div>
+    <div class="home-body">
+      <div class="tf-applogo" id="homeLogo"></div>
+      <h1 class="title">صح <span class="hl">أم</span> خطأ</h1>
+      <p class="subtitle">اكتب «العب» للمشاركة، ثم أجب بـ «نعم» أو «لا»<br><small>من يخطئ يسقط · آخر من يبقى هو البطل 👑</small></p>
+      <button class="btn primary huge" id="hLive"><span class="live-dot"></span><span>ابدأ بث TikTok LIVE</span><small>لوحة التحكم والإعدادات</small></button>
+      <button class="btn home-btn only-pc" id="hSettings">⚙️ الإعدادات: الحساب والسيرفر</button>
+      <button class="btn home-btn" id="hDemo">🧪 جرّب اللعبة الآن (مشاهدون وهميون)</button>
+      <button class="btn home-btn" id="hTestSound">🔊 جرّب الصوت</button>
+      <button class="btn home-btn" id="hGuide"><span class="only-phone">📖 كيف أبدأ البث من الهاتف؟</span><span class="only-pc">📖 كيف أبدأ البث من الحاسوب؟</span></button>
+    </div>
+  </section>
+
+  <!-- ============ BROADCAST: the 3D room (id quizHud: driven by the shared panel) ============ -->
+  <section id="quizHud" class="screen tf">
+    <div id="qzHot" aria-hidden="true"></div>
+    <div class="tf-card" id="tfCard"></div>
+    <div class="tf-stage" id="tfStage">
+      <div class="tf-room"><i class="tf-light"></i><i class="tf-light b"></i><i class="tf-bokeh"></i></div>
+      <div class="tf-cam" id="tfCam"><div class="tf-sway">
+      <div class="tf-joins" id="tfJoins"><b>✅ تسجّلوا الآن</b><ol id="tfJoinList"></ol></div>
+      <div class="tf-floor" id="tfFloor">
+        <div class="tf-tile no" id="tf_no"><div class="tf-pit"><i class="bot"></i><i class="w l"></i><i class="w r"></i><i class="w t"></i><i class="w b"></i></div><div class="tf-door"><div class="h l"><div class="lab"><span>لا</span></div></div><div class="h r"><div class="lab"><span>لا</span></div></div></div></div>
+        <div class="tf-tile mid" id="tf_mid"><div class="tf-pit"><i class="bot"></i><i class="w l"></i><i class="w r"></i><i class="w t"></i><i class="w b"></i></div><div class="tf-door"><div class="h l"><div class="lab"><span>؟</span><i class="arr l">⬅</i><i class="arr r">➡</i></div></div><div class="h r"><div class="lab"><span>؟</span><i class="arr l">⬅</i><i class="arr r">➡</i></div></div></div></div>
+        <div class="tf-tile yes" id="tf_yes"><div class="tf-pit"><i class="bot"></i><i class="w l"></i><i class="w r"></i><i class="w t"></i><i class="w b"></i></div><div class="tf-door"><div class="h l"><div class="lab"><span>نعم</span></div></div><div class="h r"><div class="lab"><span>نعم</span></div></div></div></div>
+      </div>
+      </div></div>
+    </div>
+    <div class="tf-bar" id="tfBar"></div>
+    <div class="tf-big" id="tfBig"></div>
+    <div class="tf-toasts" id="tfToasts"></div>
+    <div class="tf-paused" id="tfPaused"><div><b>☕ استراحة قصيرة</b><small>نعود بعد قليل… ابقوا معنا</small></div></div>
+    <div class="qz-guides" id="qzGuides"><div class="g-top">واجهة TikTok (الاسم، المشاهدون، ✕)</div><div class="g-bottom">تعليقات TikTok 💬 + خانة الكتابة + 🎁</div></div>
+  </section>
+
+  <section id="control" class="screen cp-modern">
+    <div class="cp-topbar">
+      <button class="cp-backbtn" id="cpClose" aria-label="close"><span class="ico" data-i="back"></span></button>
+      <div class="cp-titlewrap">
+        <h2>لوحة التحكم</h2>
+        <span class="cp-submsg" id="cpStatusMsg">جاهز للبث المباشر</span>
+      </div>
+      <span class="cp-pill" id="cpStatus">غير متصل</span>
+    </div>
+
+    <nav class="cp-tabs" role="tablist">
+      <button type="button" class="cp-tab active" data-tab="main"><i>📡</i><span>التحكم والاتصال</span></button>
+      <button type="button" class="cp-tab" data-tab="game"><i>🎮</i><span>اللعبة والصوت</span></button>
+      <button type="button" class="cp-tab" data-tab="monitor"><i>📊</i><span>المراقبة</span></button>
+    </nav>
+
+    <div class="cp-scroll">
+      <!-- ===== TAB 1: CONTROL & CONNECTION ===== -->
+      <div class="cp-pane active" id="cpTabMain" data-pane="main">
+        <div id="cpSetup" class="cp-box hero">
+          <button class="cp-cta" id="cpStart"><span class="live-dot"></span><span>ابدأ جلسة TikTok LIVE</span></button>
+          <button class="cp-btn accent" id="cpResume" style="display:none"></button>
+          <div class="cp-row2">
+            <button class="cp-btn only-phone" id="cpTikTok">♪ افتح TikTok</button>
+            <button class="cp-btn" id="cpGuide">📖 دليل البث</button>
+          </div>
+        </div>
+
+        <div id="cpLive" class="cp-box hero" style="display:none">
+          <button class="cp-cta" id="cpBack">📺 العودة إلى شاشة البث</button>
+          <div class="cp-grid">
+            <button class="cp-btn" id="cpNew">▶️ جولة جديدة</button>
+            <button class="cp-btn" id="cpPause">⏸️ إيقاف / متابعة</button>
+            <button class="cp-btn" id="cpReveal">👁️ إنهاء الوقت</button>
+            <button class="cp-btn" id="cpNext">⏭️ التالي</button>
+            <button class="cp-btn" id="cpReplay">🔁 إعادة الجولة</button>
+            <button class="cp-btn" id="cpSound">🔊 الصوت</button>
+          </div>
+          <div class="cp-row2">
+            <button class="cp-btn only-phone" id="cpTikTok2">♪ افتح TikTok</button>
+            <button class="cp-btn danger" id="cpEnd">⏹️ إنهاء الجلسة</button>
+          </div>
+          <p class="cp-tip only-phone">💡 أثناء البث: <b>زر الصوت +</b> للتالي · <b>زر الصوت −</b> للاستراحة ☕. الضغط المطوّل في الزاوية العلوية يفتح هذه اللوحة.</p>
+          <p class="cp-tip only-pc">⌨️ أزرار لوحة المفاتيح: <b>Esc</b> لوحة التحكم · <b>N</b> السؤال التالي · <b>المسافة</b> استراحة ☕ · <b>F</b> شاشة كاملة.</p>
+        </div>
+
+        <div class="cp-box cp-form">
+          <h3 class="cp-sec-h">🔌 الاتصال بـ TikTok LIVE</h3>
+          <label>مصدر التعليقات
+            <select id="cp_source">
+              <option value="relay">TikTok عبر سيرفر Render (البث الحقيقي)</option>
+              <option value="sim">وضع التجربة (مشاهدون وهميون)</option>
+            </select>
+          </label>
+          <label data-src="relay">حسابك على TikTok
+            <input id="cp_user" placeholder="@username" autocapitalize="off" autocomplete="off">
+          </label>
+          <label data-src="relay">رابط سيرفر Render
+            <input id="cp_relayUrl" placeholder="your-server.onrender.com" autocapitalize="off" inputmode="url">
+          </label>
+          <label data-src="relay">الرمز السري (ACCESS_TOKEN)
+            <input id="cp_token" type="password" autocomplete="off" placeholder="اختياري حسب إعداد السيرفر">
+          </label>
+          <label data-src="sim">عدد المشاهدين الوهميين
+            <input id="cp_simViewers" type="number" min="3" max="300">
+          </label>
+        </div>
+      </div>
+
+      <!-- ===== TAB 2: GAME, AUDIO & SCREEN ===== -->
+      <div class="cp-pane" id="cpTabGame" data-pane="game">
+        <div class="cp-box cp-form">
+          <h3 class="cp-sec-h">🎮 قواعد اللعبة والأسئلة</h3>
+          <label>مجموعة الأسئلة <small id="cpSetNow" class="cp-hint"></small>
+            <select id="cp_qSet">
+              <option value="auto">متابعة تلقائياً من حيث توقفت · مستحسن</option>
+              <option value="1">المجموعة 1</option><option value="2">المجموعة 2</option>
+              <option value="3">المجموعة 3</option><option value="4">المجموعة 4</option>
+              <option value="5">المجموعة 5</option><option value="6">المجموعة 6</option>
+              <option value="7">المجموعة 7</option><option value="8">المجموعة 8</option>
+              <option value="9">المجموعة 9</option><option value="10">المجموعة 10</option>
+            </select>
+          </label>
+          <div class="cp-2col">
+            <label>مدة التسجيل («العب»)
+              <select id="cp_lobbyTime">
+                <option value="60">دقيقة</option>
+                <option value="90">دقيقة ونصف</option>
+                <option value="120">دقيقتان ★</option>
+                <option value="180">3 دقائق</option>
+              </select>
+            </label>
+            <label>أقل عدد لاعبين
+              <select id="cp_minPlayers">
+                <option value="2">2 ★</option><option value="3">3</option>
+                <option value="5">5</option><option value="10">10</option>
+              </select>
+            </label>
+          </div>
+          <label>المرحلة النهائية عندما يبقى
+            <select id="cp_finalAt">
+              <option value="5">5 لاعبين</option><option value="10">10 لاعبين ★</option>
+              <option value="15">15 لاعباً</option><option value="20">20 لاعباً</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="cp-box cp-form">
+          <h3 class="cp-sec-h">⏱️ الأوقات والإيقاع</h3>
+          <div class="cp-3col">
+            <label>وقت الإجابة (ث)
+              <input id="cp_qTime" type="number" min="8" max="60">
+            </label>
+            <label>تأخّر البث (ث)
+              <select id="cp_grace">
+                <option value="5">5 ث</option><option value="8">8 ث</option>
+                <option value="10">10 ث ★</option><option value="15">15 ث</option>
+              </select>
+            </label>
+            <label>بين سؤالين
+              <select id="cp_gapTime">
+                <option value="5">5 ث</option><option value="7">7 ث ★</option>
+                <option value="10">10 ث</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <div class="cp-box cp-form">
+          <h3 class="cp-sec-h">🎵 الموسيقى</h3>
+          <div class="cp-sw"><span>🎵 تشغيل الموسيقى الحماسية</span><label class="switch"><input type="checkbox" id="cp_music"><i></i></label></div>
+          <label>المقطع الموسيقي
+            <select id="cp_musicSong">
+              <option value="arena">⭐ Arena (الرئيسية)</option>
+              <option value="quizshow">🎬 تشويق المسابقات (Quiz Show)</option>
+              <option value="cyber">🌃 نيون سايبر (Cyber Pulse)</option>
+              <option value="atlas">🥁 إيقاع مغربي (Atlas Beat)</option>
+              <option value="speedrun">⚡ سباق الثواني (Speed Run)</option>
+              <option value="oriental">🪘 شرقية (دربوكة)</option>
+              <option value="synth">🎹 Synth</option>
+              <option value="funk">🕺 Funk</option>
+              <option value="auto">🔄 تبديل تلقائي (كل 15 دقيقة)</option>
+            </select>
+          </label>
+          <label>مستوى صوت الموسيقى
+            <select id="cp_musicVol">
+              <option value="0.3">منخفض ★</option><option value="0.5">متوسط</option>
+              <option value="0.7">مرتفع</option><option value="0.9">مرتفع جداً</option>
+            </select>
+          </label>
+          <button class="cp-btn accent" id="cpTestSound" type="button">🔊 تجربة الصوت والموسيقى</button>
+        </div>
+
+        <div class="cp-box cp-form">
+          <h3 class="cp-sec-h">📱 شاشة TikTok والتحكم</h3>
+          <div class="cp-2col">
+            <label>مساحة الأعلى
+              <select id="cp_topSpace">
+                <option value="0">بدون</option><option value="10">10%</option>
+                <option value="13">13% ★</option><option value="17">17%</option>
+              </select>
+            </label>
+            <label>مساحة التعليقات (أسفل)
+              <select id="cp_freeSpace">
+                <option value="0">بدون</option><option value="30">30% ★</option>
+                <option value="38">38%</option><option value="40">40%</option>
+                <option value="45">45%</option>
+              </select>
+            </label>
+          </div>
+          <label>🎨 شكل اللعبة
+            <select id="cp_tfTheme">
+              <option value="neon">🌃 Cyberpunk Neon (النيون) ★</option>
+              <option value="classic">🎈 الكلاسيكي (الفاتح الملون)</option>
+              <option value="stadium">🏟️ ملعب الأبطال (Stadium)</option>
+              <option value="volcano">🌋 حمم البركان (Volcano)</option>
+              <option value="royal">👑 القصر الذهبي (Royal Gold)</option>
+              <option value="ice">❄️ عالم الجليد (Frozen Ice)</option>
+            </select>
+          </label>
+          <div class="cp-sw"><span>📐 إظهار حدود شاشة TikTok (للتجربة)</span><label class="switch"><input type="checkbox" id="cp_showGuides"><i></i></label></div>
+          <div class="cp-sw only-phone"><span>🔊 التحكم بأزرار الصوت (+ / −)</span><label class="switch"><input type="checkbox" id="cp_volKeys"><i></i></label></div>
+          <button class="cp-btn only-phone" id="cpBattery" type="button">🔋 إعدادات بطارية الهاتف (منع الإغلاق)</button>
+        </div>
+      </div>
+
+      <!-- ===== TAB 3: LIVE MONITOR ===== -->
+      <div class="cp-pane" id="cpTabMonitor" data-pane="monitor">
+        <div class="cp-box">
+          <h3 class="cp-sec-h">📊 إحصائيات الجلسة</h3>
+          <div class="cp-stats" id="cpStats"></div>
+        </div>
+        <div class="cp-box">
+          <h3 class="cp-sec-h">💬 آخر التعليقات الواصلة</h3>
+          <ul class="cp-recent" id="cpRecent"></ul>
+          <p class="cp-tip">إذا كتب أحدهم تعليقاً ولم يظهر هنا، تأكد من اتصال السيرفر واسم الحساب.</p>
+        </div>
+        <div class="cp-box">
+          <button class="cp-btn danger" id="cpReset" type="button">🗑️ مسح بيانات وإحصائيات الجلسة</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="liveGuide" class="modal">
+    <div class="dialog card help">
+      <div class="only-phone">
+      <h2>البث من الهاتف</h2>
+      <ol>
+        <li>املأ <b>الإعدادات</b> في لوحة التحكم: حسابك ورابط الخادم (أو جرّب <b>وضع التجربة</b>).</li>
+        <li>فعّل <b>وضع عدم الإزعاج</b> حتى لا تظهر الإشعارات للمشاهدين.</li>
+        <li>اضغط <b>ابدأ جلسة TikTok LIVE</b> ← ستظهر شاشة البث.</li>
+        <li>اضغط <b>افتح TikTok</b> ← <b>+</b> ← <b>LIVE</b> ← اختر <b>Mobile Gaming / ألعاب الهاتف</b> (أو «مشاركة الشاشة») ← ابدأ البث.</li>
+        <li>عد إلى اللعبة من زر التطبيقات الأخيرة. الآن يرى المشاهدون اللعبة بملء الشاشة.</li>
+        <li>تحكّم بـ <b>زر الصوت +/−</b> دون أن يظهر شيء، أو اترك التشغيل التلقائي يعمل.</li>
+        <li>عند الانتهاء: عد إلى TikTok وأنهِ البث، ثم اضغط «إنهاء الجلسة» في اللوحة.</li>
+      </ol>
+      <p class="cp-note">⚠️ يمنح TikTok خاصية Mobile Gaming / مشاركة الشاشة لبعض الحسابات فقط (غالباً 18+ مع عدد معيّن من المتابعين، وتختلف حسب البلد). إذا لم تجدها في حسابك فلا يوجد تطبيق يستطيع إضافتها.</p>
+      <button class="btn" id="guideTikTok">♪ افتح TikTok دابا</button>
+      </div>
+      <div class="only-pc">
+      <h2>البث من الحاسوب</h2>
+      <ol>
+        <li>في ملف <b>pc-config.js</b> (داخل مجلد web) اكتب: حسابك على TikTok ورابط الخادم والرمز السري.</li>
+        <li>في برنامج OBS أضف هذه اللعبة كمصدر <b>متصفح</b> بمقاس 1080×1920، وفعّل صوتها، وأطفئ الميكروفون إن لم تحتجه.</li>
+        <li>ابدأ البث على TikTok: إما ببرنامج <b>TikTok LIVE Studio</b> مع الكاميرا الافتراضية لـ OBS، أو بمفتاح البث من صفحة LIVE Producer.</li>
+        <li>بعد أن يبدأ البث، حدّث مصدر اللعبة في OBS: تبدأ الجلسة وتتصل بحسابك وحدها.</li>
+        <li>تحكّم من لوحة المفاتيح: <b>Esc</b> لوحة التحكم · <b>N</b> التالي · <b>المسافة</b> استراحة · <b>F</b> شاشة كاملة.</li>
+        <li>أضف صورتك أو صوتك في البث من حين لآخر، حتى يرى TikTok أن شخصاً حقيقياً يقدّم البث.</li>
+      </ol>
+      </div>
+      <button class="btn primary" id="guideOk">فهمت</button>
+    </div>
+  </section>
+
+  <section id="confirm" class="modal">
+    <div class="dialog card">
+      <h2 id="cfTitle">متأكد؟</h2>
+      <p id="cfText"></p>
+      <button class="btn danger" id="cfYes">نعم</button>
+      <button class="btn" id="cfNo">إلغاء</button>
+    </div>
+  </section>
+
+  <div id="toasts"></div>
+
+  <script src="js/audio.js"></script>
+  <script src="data/world.js"></script>
+  <script src="js/quiz-bank.js"></script>
+  <script src="js/tf-bank.js"></script>
+  <script src="js/tf-sets.js"></script>
+  <script src="js/tf.js"></script>
+  <script src="pc-config.js"></script><!-- PC/OBS only (missing in the phone app: ignored) -->
+  <script src="js/tf-live.js"></script>
+  <script src="js/tf-app.js"></script>
+</body>
+</html>
